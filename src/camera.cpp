@@ -24,8 +24,7 @@ Ray Camera::get_ray(float u, float v) const {
     return Ray(origin_, top_left_ + u * horizontal_ + v * vertical_ - origin_);
 }
 
-static Vec3 surface_normal_color(const Sphere& sphere, const Vec3& point) {
-    const Vec3 normal = sphere.normal_at(point);
+static Vec3 surface_normal_color(const Vec3& normal) {
     return 0.5f * (normal + Vec3(1, 1, 1));
 }
 
@@ -46,10 +45,9 @@ void Camera::capture(Image& image, const std::vector<Sphere>& spheres) const {
             float closest = std::numeric_limits<float>::infinity();
             
             for (const Sphere& sphere : spheres) {
-                float t;
-                if (sphere.hit(ray, 0.001f, closest, t)) {
-                    closest = t;
-                    color = surface_normal_color(sphere, ray.at(t));
+                if (const auto record = sphere.hit(ray, 0.001f, closest)) {
+                    closest = record->t;
+                    color = surface_normal_color(record->normal);
                 }
             }
 
