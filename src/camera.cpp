@@ -7,15 +7,20 @@ Camera::Camera(
     const Vec3& origin, 
     float aspect_ratio, 
     float viewport_height,
-    float focal_length
+    float focal_length,
+    int samples
 ) : origin_(origin),
     horizontal_(aspect_ratio * viewport_height, 0.0f, 0.0f),
     vertical_(0.0f, -viewport_height, 0.0f),
-    top_left_(origin - horizontal_ / 2.0f - vertical_ / 2.0f - Vec3(0.0f, 0.0f, focal_length)) {
+    top_left_(origin - horizontal_ / 2.0f - vertical_ / 2.0f - Vec3(0.0f, 0.0f, focal_length)),
+    samples_(samples) {
         if (!std::isfinite(aspect_ratio) || aspect_ratio <= 0.0f ||
         !std::isfinite(viewport_height) || viewport_height <= 0.0f ||
         !std::isfinite(focal_length) || focal_length <= 0.0f) {
         throw std::invalid_argument("Camera dimensions must be finite and positive");
+    }
+    if (samples_ <= 0) {
+        throw std::invalid_argument("Camera sample count must be positive");
     }
 }
 
@@ -54,13 +59,21 @@ Vec3 Camera::scatter(const Ray& ray, const Scene& scene, std::mt19937& generator
 
 void Camera::capture(Image& image, const Scene& scene) const {
     std::mt19937 generator(std::random_device{}());
+    std::uniform_real_distribution<float> offset(-0.5f, 0.5f);
+    
     for (int y = 0; y < image.height; ++y) {
         for (int x = 0; x < image.width; ++x) {
-            const float u = (x + 0.5f) / image.width;
-            const float v = (y + 0.5f) / image.height;
-            const Ray ray = get_ray(u, v);
+            Vec3 color;
+            
+            for (int sample = 0; sample < samples_; ++sample) {
+                const float u = (x + 0.5f + offset(generator)) / image.width;
+                const float v = (y + 0.5f + offset(generator)) / image.height;
+                const Ray ray = get_ray(u, v);
+                
+                color += scatter(ray, scene, generator);
+            }
 
-            image.set_pixel(x, y, scatter(ray, scene, generator));
+            image.set_pixel(x, y, color / static_cast<float>(samples_));
         }
     }
 }

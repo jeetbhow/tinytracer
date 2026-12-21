@@ -12,7 +12,8 @@ public:
         const Vec3& origin = Vec3(), 
         float aspect_ratio = 16.0f / 9.0f,
         float viewport_height = 2.0f, 
-        float focal_length = 1.0f
+        float focal_length = 1.0f,
+        int samples = 32
     );
 
     // u and v range from zero to one, starting at the top-left corner.
@@ -25,4 +26,5 @@ private:
     Vec3 horizontal_;
     Vec3 vertical_;
     Vec3 top_left_;
+    int samples_;
 };
