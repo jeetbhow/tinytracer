@@ -29,6 +29,11 @@ static Vec3 surface_normal_color(const Sphere& sphere, const Vec3& point) {
     return 0.5f * (normal + Vec3(1, 1, 1));
 }
 
+static Vec3 sky_color(const Ray& ray) {
+    const float blend = 0.5f * (ray.direction.normalized().y + 1.0f);
+    return (1.0f - blend) * Vec3(1, 1, 1) + blend * Vec3(0.5f, 0.7f, 1);
+}
+
 void Camera::capture(Image& image, const std::vector<Sphere>& spheres) const {
     for (int y = 0; y < image.height; ++y) {
         for (int x = 0; x < image.width; ++x) {
@@ -36,8 +41,7 @@ void Camera::capture(Image& image, const std::vector<Sphere>& spheres) const {
             const float v = (y + 0.5f) / image.height;
             const Ray ray = get_ray(u, v);
 
-            const float blend = 0.5f * (ray.direction.normalized().y + 1.0f);
-            Vec3 color = (1.0f - blend) * Vec3(1, 1, 1) + blend * Vec3(0.5f, 0.7f, 1);
+            Vec3 color = sky_color(ray);
 
             float closest = std::numeric_limits<float>::infinity();
             
