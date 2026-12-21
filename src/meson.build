@@ -4,6 +4,7 @@ tinytracer_lib = library(
     'ray.cpp',
     'sphere.cpp',
     'camera.cpp',
+    'image.cpp',
     include_directories: inc_dir,
 )
 

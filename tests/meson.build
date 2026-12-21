@@ -4,6 +4,7 @@ unit_tests = executable(
     'tinytracer_tests',
     'vec3_test.cpp',
     'geometry_test.cpp',
+    'image_test.cpp',
     dependencies: [tinytracer_dep, gtest_dep],
 )
 
