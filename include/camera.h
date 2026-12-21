@@ -1,5 +1,7 @@
 #pragma once
 
+#include <random>
+
 #include "image.h"
 #include "ray.h"
 #include "scene.h"
@@ -15,6 +17,7 @@ public:
 
     // u and v range from zero to one, starting at the top-left corner.
     Ray get_ray(float u, float v) const;
+    Vec3 scatter(const Ray& ray, const Scene& scene, std::mt19937& generator, int max_bounces = 10) const;
     void capture(Image& image, const Scene& scene) const;
 
 private:

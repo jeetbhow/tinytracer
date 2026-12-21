@@ -23,26 +23,44 @@ Ray Camera::get_ray(float u, float v) const {
     return Ray(origin_, top_left_ + u * horizontal_ + v * vertical_ - origin_);
 }
 
-static Vec3 surface_normal_color(const Vec3& normal) {
-    return 0.5f * (normal + Vec3(1, 1, 1));
-}
-
 static Vec3 sky_color(const Ray& ray) {
     const float blend = 0.5f * (ray.direction.normalized().y + 1.0f);
     return (1.0f - blend) * Vec3(1, 1, 1) + blend * Vec3(0.5f, 0.7f, 1);
 }
 
+Vec3 Camera::scatter(const Ray& ray, const Scene& scene, std::mt19937& generator, int max_bounces) const {
+    Ray current_ray = ray;
+    float attenuation = 1.0f;
+
+    while (true) {
+        const auto hits = scene.get_hits(current_ray);
+        
+        if (hits.empty()) {
+            return attenuation * sky_color(current_ray);
+        }
+
+        if (max_bounces <= 0) {
+            return Vec3();
+        }
+
+        const HitRecord& hit = hits.front();
+        const Vec3 normal = current_ray.direction.dot(hit.normal) > 0.0f ? -hit.normal : hit.normal;
+        current_ray = Ray(hit.point, Vec3::diffuse(normal, generator));
+        
+        attenuation *= 0.5f;
+        --max_bounces;
+    }
+}
+
 void Camera::capture(Image& image, const Scene& scene) const {
+    std::mt19937 generator(std::random_device{}());
     for (int y = 0; y < image.height; ++y) {
         for (int x = 0; x < image.width; ++x) {
             const float u = (x + 0.5f) / image.width;
             const float v = (y + 0.5f) / image.height;
             const Ray ray = get_ray(u, v);
 
-            const auto hits = scene.get_hits(ray);
-            const Vec3 color = hits.empty() ? sky_color(ray) : surface_normal_color(hits.front().normal);
-
-            image.set_pixel(x, y, color);
+            image.set_pixel(x, y, scatter(ray, scene, generator));
         }
     }
 }

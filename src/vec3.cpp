@@ -1,7 +1,30 @@
 #include "vec3.h"
 #include <cmath>
+#include <numbers>
+#include <random>
 
 Vec3::Vec3(float x, float y, float z) : x(x), y(y), z(z) {}
+
+Vec3 Vec3::random_unit(std::mt19937& generator) {
+    std::uniform_real_distribution<float> height(-1.0f, 1.0f);
+    std::uniform_real_distribution<float> angle(0.0f, 2.0f * std::numbers::pi_v<float>);
+
+    const float z = height(generator);
+    const float theta = angle(generator);
+    const float radius = std::sqrt(1.0f - z * z);
+    return Vec3(radius * std::cos(theta), radius * std::sin(theta), z);
+}
+
+Vec3 Vec3::diffuse(const Vec3& normal, std::mt19937& generator) {
+    const Vec3 unit_normal = normal.normalized();
+    const Vec3 direction = unit_normal + random_unit(generator);
+    
+    if (direction.length() < 1e-6f) {
+        return unit_normal;
+    }
+
+    return direction.normalized();
+}
 
 float Vec3::dot(const Vec3& rhs) const {
     return x * rhs.x + y * rhs.y + z * rhs.z;
