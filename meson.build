@@ -1,7 +1,7 @@
 project(
     'tinytracer', 'cpp',
     version : '0.1',
-    default_options : ['warning_level=3', 'cpp_std=c++23']
+    default_options : ['warning_level=3', 'cpp_std=c++23', 'optimization=3']
 )
 
 inc_dir = include_directories('include')
