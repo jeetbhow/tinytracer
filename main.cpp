@@ -8,11 +8,11 @@
 
 const float ASPECT_RATIO = 16.0 / 9.0;
 
-int main(int argc, char **argv) {
-    const int width = 800;
-    const int height = width * ASPECT_RATIO;
+int main() {
+    const int height = 640;
+    const int width = height * ASPECT_RATIO;
     Image image(width, height);
-    
+
     const Camera camera(Vec3(), static_cast<float>(width) / height);
 
     const std::vector<Sphere> spheres = {
