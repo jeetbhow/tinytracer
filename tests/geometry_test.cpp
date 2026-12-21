@@ -47,7 +47,7 @@ TEST(Scene, CollectsHitsFromAllSpheres) {
 }
 
 TEST(Camera, ViewportRays) {
-    const Camera camera(Vec3(1, 2, 3), 2, 2, 1);
+    const Camera camera(Scene(), Vec3(1, 2, 3), 2, 2, 1);
     const Ray center = camera.get_ray(0.5f, 0.5f);
 
     EXPECT_EQ(center.origin, Vec3(1, 2, 3));
@@ -57,18 +57,17 @@ TEST(Camera, ViewportRays) {
 }
 
 TEST(Camera, ScatterAttenuatesSkyAfterBounce) {
-    const Camera camera;
+    Camera empty_camera;
     const Ray ray(Vec3(), Vec3(0, 0, -1));
-    const Scene empty_scene;
-    std::mt19937 generator(42);
-    EXPECT_EQ(camera.scatter(ray, empty_scene, generator, 0), Vec3(0.75f, 0.85f, 1.0f));
+    EXPECT_EQ(empty_camera.scatter(ray, 0), Vec3(0.75f, 0.85f, 1.0f));
 
     Scene scene;
     scene.add(Sphere(Vec3(0, 0, -3), 1));
-    EXPECT_EQ(camera.scatter(ray, scene, generator, 0), Vec3());
+    Camera camera(scene, Vec3(), 1, 2, 1, 32, std::mt19937(42));
+    EXPECT_EQ(camera.scatter(ray, 0), Vec3());
 
     std::mt19937 expected_generator(42);
     const Ray bounced_ray(Vec3(0, 0, -2), Vec3::diffuse(Vec3(0, 0, 1), expected_generator));
-    const Vec3 expected = 0.5f * camera.scatter(bounced_ray, empty_scene, expected_generator, 0);
-    EXPECT_EQ(camera.scatter(ray, scene, generator, 1), expected);
+    const Vec3 expected = 0.5f * empty_camera.scatter(bounced_ray, 0);
+    EXPECT_EQ(camera.scatter(ray, 1), expected);
 }

@@ -12,15 +12,14 @@ int main() {
     const int width = height * ASPECT_RATIO;
     Image image(width, height);
 
-    const Camera camera(Vec3(), static_cast<float>(width) / height);
-
     Scene scene;
     scene.add(Sphere(Vec3(0.0f, 0.0f, -2.5f), 0.75f));
     scene.add(Sphere(Vec3(-1.3f, -0.2f, -3.0f), 0.55f));
     scene.add(Sphere(Vec3(1.3f, 0.1f, -3.0f), 0.65f));
     scene.add(Sphere(Vec3(0.0f, -100.75f, -3.0f), 100.0f));
 
-    camera.capture(image, scene);
+    Camera camera(scene, Vec3(), static_cast<float>(width) / height);
+    camera.capture(image);
 
     if (!image.write_ppm("render.ppm")) {
         std::cerr << "Failed to write render.ppm\n";

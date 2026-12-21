@@ -2,18 +2,23 @@
 
 #include <cmath>
 #include <stdexcept>
+#include <utility>
 
 Camera::Camera(
+    Scene scene,
     const Vec3& origin, 
     float aspect_ratio, 
     float viewport_height,
     float focal_length,
-    int samples
+    int samples,
+    std::mt19937 generator
 ) : origin_(origin),
     horizontal_(aspect_ratio * viewport_height, 0.0f, 0.0f),
     vertical_(0.0f, -viewport_height, 0.0f),
     top_left_(origin - horizontal_ / 2.0f - vertical_ / 2.0f - Vec3(0.0f, 0.0f, focal_length)),
-    samples_(samples) {
+    samples_(samples),
+    scene_(std::move(scene)),
+    generator_(std::move(generator)) {
         if (!std::isfinite(aspect_ratio) || aspect_ratio <= 0.0f ||
         !std::isfinite(viewport_height) || viewport_height <= 0.0f ||
         !std::isfinite(focal_length) || focal_length <= 0.0f) {
@@ -33,12 +38,12 @@ static Vec3 sky_color(const Ray& ray) {
     return (1.0f - blend) * Vec3(1, 1, 1) + blend * Vec3(0.5f, 0.7f, 1);
 }
 
-Vec3 Camera::scatter(const Ray& ray, const Scene& scene, std::mt19937& generator, int max_bounces) const {
+Vec3 Camera::scatter(const Ray& ray, int max_bounces) {
     Ray current_ray = ray;
     float attenuation = 1.0f;
 
     while (true) {
-        const auto hits = scene.get_hits(current_ray);
+        const auto hits = scene_.get_hits(current_ray);
         
         if (hits.empty()) {
             return attenuation * sky_color(current_ray);
@@ -50,15 +55,14 @@ Vec3 Camera::scatter(const Ray& ray, const Scene& scene, std::mt19937& generator
 
         const HitRecord& hit = hits.front();
         const Vec3 normal = current_ray.direction.dot(hit.normal) > 0.0f ? -hit.normal : hit.normal;
-        current_ray = Ray(hit.point, Vec3::diffuse(normal, generator));
+        current_ray = Ray(hit.point, Vec3::diffuse(normal, generator_));
         
         attenuation *= 0.5f;
         --max_bounces;
     }
 }
 
-void Camera::capture(Image& image, const Scene& scene) const {
-    std::mt19937 generator(std::random_device{}());
+void Camera::capture(Image& image) {
     std::uniform_real_distribution<float> offset(-0.5f, 0.5f);
     
     for (int y = 0; y < image.height; ++y) {
@@ -66,11 +70,11 @@ void Camera::capture(Image& image, const Scene& scene) const {
             Vec3 color;
             
             for (int sample = 0; sample < samples_; ++sample) {
-                const float u = (x + 0.5f + offset(generator)) / image.width;
-                const float v = (y + 0.5f + offset(generator)) / image.height;
+                const float u = (x + 0.5f + offset(generator_)) / image.width;
+                const float v = (y + 0.5f + offset(generator_)) / image.height;
                 const Ray ray = get_ray(u, v);
                 
-                color += scatter(ray, scene, generator);
+                color += scatter(ray);
             }
 
             image.set_pixel(x, y, color / static_cast<float>(samples_));
