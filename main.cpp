@@ -15,7 +15,7 @@ int main() {
     Scene scene;
     scene.add(Sphere(Vec3(0.0f, 0.0f, -2.5f), 0.75f));
     scene.add(Sphere(Vec3(-1.3f, -0.2f, -3.0f), 0.55f));
-    scene.add(Sphere(Vec3(1.3f, 0.1f, -3.0f), 0.65f));
+    scene.add(Sphere(Vec3(1.3f, -0.1084f, -3.0f), 0.65f));
     scene.add(Sphere(Vec3(0.0f, -100.75f, -3.0f), 100.0f));
 
     Camera camera(scene, Vec3(), static_cast<float>(width) / height);

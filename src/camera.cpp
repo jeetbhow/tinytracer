@@ -19,11 +19,14 @@ Camera::Camera(
     samples_(samples),
     scene_(std::move(scene)),
     generator_(std::move(generator)) {
-        if (!std::isfinite(aspect_ratio) || aspect_ratio <= 0.0f ||
+    if (
+        !std::isfinite(aspect_ratio) || aspect_ratio <= 0.0f ||
         !std::isfinite(viewport_height) || viewport_height <= 0.0f ||
-        !std::isfinite(focal_length) || focal_length <= 0.0f) {
+        !std::isfinite(focal_length) || focal_length <= 0.0f
+    ) {
         throw std::invalid_argument("Camera dimensions must be finite and positive");
     }
+
     if (samples_ <= 0) {
         throw std::invalid_argument("Camera sample count must be positive");
     }
