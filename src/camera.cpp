@@ -1,7 +1,6 @@
 #include "camera.h"
 
 #include <cmath>
-#include <limits>
 #include <stdexcept>
 
 Camera::Camera(
@@ -33,23 +32,15 @@ static Vec3 sky_color(const Ray& ray) {
     return (1.0f - blend) * Vec3(1, 1, 1) + blend * Vec3(0.5f, 0.7f, 1);
 }
 
-void Camera::capture(Image& image, const std::vector<Sphere>& spheres) const {
+void Camera::capture(Image& image, const Scene& scene) const {
     for (int y = 0; y < image.height; ++y) {
         for (int x = 0; x < image.width; ++x) {
             const float u = (x + 0.5f) / image.width;
             const float v = (y + 0.5f) / image.height;
             const Ray ray = get_ray(u, v);
 
-            Vec3 color = sky_color(ray);
-
-            float closest = std::numeric_limits<float>::infinity();
-            
-            for (const Sphere& sphere : spheres) {
-                if (const auto record = sphere.hit(ray, 0.001f, closest)) {
-                    closest = record->t;
-                    color = surface_normal_color(record->normal);
-                }
-            }
+            const auto hits = scene.get_hits(ray);
+            const Vec3 color = hits.empty() ? sky_color(ray) : surface_normal_color(hits.front().normal);
 
             image.set_pixel(x, y, color);
         }

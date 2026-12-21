@@ -1,10 +1,8 @@
 #pragma once
 
-#include <vector>
-
 #include "image.h"
 #include "ray.h"
-#include "sphere.h"
+#include "scene.h"
 
 class Camera {
 public:
@@ -17,7 +15,7 @@ public:
 
     // u and v range from zero to one, starting at the top-left corner.
     Ray get_ray(float u, float v) const;
-    void capture(Image& image, const std::vector<Sphere>& spheres) const;
+    void capture(Image& image, const Scene& scene) const;
 
 private:
     Vec3 origin_;
