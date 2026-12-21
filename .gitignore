@@ -1,0 +1,15 @@
+# Meson build directories
+/build/
+/build-*/
+/builddir/
+
+# Compilation database and clangd cache
+/compile_commands.json
+/.cache/
+
+# Local editor and OS files
+/.vscode/
+/.idea/
+*.swp
+*~
+.DS_Store
