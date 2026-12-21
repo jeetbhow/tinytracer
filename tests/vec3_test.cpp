@@ -1,0 +1,61 @@
+#include <gtest/gtest.h>
+#include "vec3.h"
+
+TEST(Vec3, Arithmetic) {
+    const Vec3 a(2, 4, 8);
+    const Vec3 b(1, 2, 4);
+
+    EXPECT_EQ(Vec3(), Vec3(0, 0, 0));
+    EXPECT_EQ(a + b, Vec3(3, 6, 12));
+    EXPECT_EQ(a - b, b);
+    EXPECT_EQ(-a, Vec3(-2, -4, -8));
+    EXPECT_EQ(a * b, Vec3(2, 8, 32));
+    EXPECT_EQ(a / b, Vec3(2, 2, 2));
+    EXPECT_EQ(b * 2, a);
+    EXPECT_EQ(2 * b, a);
+    EXPECT_EQ(a / 2, b);
+    EXPECT_NE(a, b);
+}
+
+TEST(Vec3, CompoundAssignment) {
+    Vec3 a(2, 4, 8);
+    const Vec3 b(1, 2, 4);
+
+    EXPECT_EQ(a += b, Vec3(3, 6, 12));
+    EXPECT_EQ(a -= b, Vec3(2, 4, 8));
+    EXPECT_EQ(a *= b, Vec3(2, 8, 32));
+    EXPECT_EQ(a /= b, Vec3(2, 4, 8));
+    EXPECT_EQ(a *= 2, Vec3(4, 8, 16));
+    EXPECT_EQ(a /= 2, Vec3(2, 4, 8));
+}
+
+TEST(Vec3, DotProduct) {
+    const Vec3 a(1, 2, 3);
+    const Vec3 b(4, -5, 6);
+
+    EXPECT_FLOAT_EQ(a.dot(b), 12.0f);
+    EXPECT_FLOAT_EQ(b.dot(a), 12.0f);
+    EXPECT_FLOAT_EQ(Vec3(1, 0, 0).dot(Vec3(0, 1, 0)), 0.0f);
+}
+
+TEST(Vec3, Length) {
+    EXPECT_FLOAT_EQ(Vec3(2, -3, 6).length(), 7.0f);
+    EXPECT_FLOAT_EQ(Vec3().length(), 0.0f);
+}
+
+TEST(Vec3, Normalization) {
+    Vec3 vector(3, 4, 0);
+    const Vec3 unit = vector.normalized();
+
+    EXPECT_FLOAT_EQ(unit.x, 0.6f);
+    EXPECT_FLOAT_EQ(unit.y, 0.8f);
+    EXPECT_FLOAT_EQ(unit.z, 0.0f);
+    EXPECT_FLOAT_EQ(unit.length(), 1.0f);
+    EXPECT_EQ(vector, Vec3(3, 4, 0));
+    EXPECT_EQ(vector.normalize(), unit);
+    EXPECT_EQ(vector, unit);
+
+    Vec3 zero;
+    EXPECT_EQ(zero.normalized(), Vec3());
+    EXPECT_EQ(zero.normalize(), Vec3());
+}

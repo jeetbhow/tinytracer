@@ -8,13 +8,11 @@ inc_dir = include_directories('include')
 
 subdir('src')
 
-exe = executable(
+executable(
     'tinytracer', 
     'main.cpp', 
     include_directories: inc_dir,
     dependencies: tinytracer_dep
 )
-
-test('basic', exe)
 
 subdir('tests')

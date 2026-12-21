@@ -1,0 +1,34 @@
+#pragma once
+
+struct Vec3 {
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+
+    Vec3() = default;
+    Vec3(float x, float y, float z);
+
+    float dot(const Vec3& rhs) const;
+    float length() const;
+    Vec3 normalized() const;
+    Vec3& normalize();
+
+    Vec3 operator-() const;
+    Vec3& operator+=(const Vec3& rhs);
+    Vec3& operator-=(const Vec3& rhs);
+    Vec3& operator*=(float scalar);
+    Vec3& operator/=(float scalar);
+    Vec3& operator*=(const Vec3& rhs);
+    Vec3& operator/=(const Vec3& rhs);
+};
+
+Vec3 operator+(Vec3 lhs, const Vec3& rhs);
+Vec3 operator-(Vec3 lhs, const Vec3& rhs);
+Vec3 operator*(Vec3 lhs, const Vec3& rhs);
+Vec3 operator/(Vec3 lhs, const Vec3& rhs);
+Vec3 operator*(Vec3 vector, float scalar);
+Vec3 operator*(float scalar, Vec3 vector);
+Vec3 operator/(Vec3 vector, float scalar);
+bool operator==(const Vec3& lhs, const Vec3& rhs);
+bool operator!=(const Vec3& lhs, const Vec3& rhs);
+
