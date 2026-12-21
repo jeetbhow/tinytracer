@@ -1,4 +1,3 @@
-#include <fstream>
 #include <iostream>
 
 #include "camera.h"
@@ -23,11 +22,7 @@ int main() {
 
     camera.capture(image, scene);
 
-    std::ofstream out("render.ppm");
-    image.write_ppm(out);
-    out.close();
-    
-    if (!out) {
+    if (!image.write_ppm("render.ppm")) {
         std::cerr << "Failed to write render.ppm\n";
         return 1;
     }

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cstddef>
-#include <iosfwd>
+#include <filesystem>
 #include <vector>
 
 #include "vec3.h"
@@ -14,7 +14,7 @@ public:
     Image(int width, int height);
 
     void set_pixel(int x, int y, const Vec3& color);
-    void write_ppm(std::ostream& out) const;
+    bool write_ppm(const std::filesystem::path& path) const;
 
 private:
     std::size_t index(int x, int y) const;
