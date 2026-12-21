@@ -18,6 +18,5 @@ public:
 
 private:
     std::size_t index(int x, int y) const;
-
     std::vector<Vec3> pixels_;
 };

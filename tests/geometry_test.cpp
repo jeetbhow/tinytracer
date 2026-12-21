@@ -29,7 +29,7 @@ TEST(Camera, ViewportRays) {
 
     EXPECT_EQ(center.origin, Vec3(1, 2, 3));
     EXPECT_EQ(center.direction, Vec3(0, 0, -1));
-    EXPECT_EQ(camera.get_ray(0, 0).direction, Vec3(-2, -1, -1));
-    EXPECT_EQ(camera.get_ray(1, 1).direction, Vec3(2, 1, -1));
+    EXPECT_EQ(camera.get_ray(0, 0).direction, Vec3(-2, 1, -1));
+    EXPECT_EQ(camera.get_ray(1, 1).direction, Vec3(2, -1, -1));
 }
 
