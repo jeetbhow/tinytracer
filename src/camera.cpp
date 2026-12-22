@@ -43,7 +43,7 @@ static Vec3 sky_color(const Ray& ray) {
 
 Vec3 Camera::scatter(const Ray& ray, int max_bounces) {
     Ray current_ray = ray;
-    float attenuation = 1.0f;
+    Vec3 attenuation(1.0f, 1.0f, 1.0f);
 
     while (true) {
         const auto hits = scene_.get_hits(current_ray);
@@ -60,7 +60,7 @@ Vec3 Camera::scatter(const Ray& ray, int max_bounces) {
         const Vec3 normal = current_ray.direction.dot(hit.normal) > 0.0f ? -hit.normal : hit.normal;
         current_ray = Ray(hit.point, Vec3::diffuse(normal, generator_));
         
-        attenuation *= 0.5f;
+        attenuation *= hit.albedo;
         --max_bounces;
     }
 }

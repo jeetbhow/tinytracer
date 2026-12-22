@@ -4,17 +4,27 @@
 
 #include "ray.h"
 
+enum Material {
+    Diffuse,
+    Metal,
+    Glass
+};
+
 struct HitRecord {
     float t = 0.0f;
     Vec3 point;
     Vec3 normal;
+    Material material = Diffuse;
+    Vec3 albedo;
 };
 
 struct Sphere {
     Vec3 center;
     float radius;
+    Material material;
+    Vec3 albedo; 
 
-    Sphere(const Vec3& center, float radius);
+    Sphere(const Vec3& center, float radius, Material material, Vec3 albedo);
 
     std::optional<HitRecord> hit(const Ray& ray, float t_min, float t_max) const;
     Vec3 normal_at(const Vec3& point) const;

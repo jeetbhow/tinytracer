@@ -3,7 +3,8 @@
 #include <cmath>
 #include <stdexcept>
 
-Sphere::Sphere(const Vec3& center, float radius) : center(center), radius(radius) {
+Sphere::Sphere(const Vec3& center, float radius, Material material, Vec3 albedo)
+    : center(center), radius(radius), material(material), albedo(albedo) {
     if (!std::isfinite(radius) || radius <= 0.0f) {
         throw std::invalid_argument("Sphere radius must be finite and positive");
     }
@@ -36,7 +37,7 @@ std::optional<HitRecord> Sphere::hit(const Ray& ray, float t_min, float t_max) c
     }
 
     const Vec3 point = ray.at(candidate);
-    return HitRecord{candidate, point, normal_at(point)};
+    return HitRecord{candidate, point, normal_at(point), material, albedo};
 }
 
 Vec3 Sphere::normal_at(const Vec3& point) const {

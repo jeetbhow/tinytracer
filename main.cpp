@@ -13,10 +13,15 @@ int main() {
     Image image(width, height);
 
     Scene scene;
-    scene.add(Sphere(Vec3(0.0f, 0.0f, -2.5f), 0.75f));
-    scene.add(Sphere(Vec3(-1.3f, -0.2f, -3.0f), 0.55f));
-    scene.add(Sphere(Vec3(1.3f, -0.1084f, -3.0f), 0.65f));
-    scene.add(Sphere(Vec3(0.0f, -100.75f, -3.0f), 100.0f));
+    const Vec3 red(0.7f, 0.15f, 0.15f);
+    const Vec3 green(0.15f, 0.6f, 0.2f);
+    const Vec3 blue(0.15f, 0.3f, 0.7f);
+    const Vec3 yellow(0.8f, 0.7f, 0.3f);
+
+    scene.add(Sphere(Vec3(0.0f, 0.0f, -2.5f), 0.75f, Diffuse, red));
+    scene.add(Sphere(Vec3(-1.3f, -0.2f, -3.0f), 0.55f, Diffuse, green));
+    scene.add(Sphere(Vec3(1.3f, -0.1084f, -3.0f), 0.65f, Diffuse, blue));
+    scene.add(Sphere(Vec3(0.0f, -100.75f, -3.0f), 100.0f, Diffuse, yellow));
 
     Camera camera(scene, Vec3(), static_cast<float>(width) / height);
     camera.capture(image);

@@ -10,7 +10,7 @@ TEST(Ray, PointAtParameter) {
 }
 
 TEST(Sphere, NearestIntersection) {
-    const Sphere sphere(Vec3(0, 0, -5), 1);
+    const Sphere sphere(Vec3(0, 0, -5), 1, Diffuse, Vec3(0.5f, 0.5f, 0.5f));
     const Ray ray(Vec3(), Vec3(0, 0, -2));
     const auto near_hit = sphere.hit(ray, 0, 10);
     ASSERT_TRUE(near_hit.has_value());
@@ -33,10 +33,10 @@ TEST(Scene, CollectsHitsFromAllSpheres) {
     const Ray ray(Vec3(), Vec3(0, 0, -1));
     EXPECT_TRUE(scene.get_hits(ray).empty());
 
-    scene.add(Sphere(Vec3(0, 0, -6), 1));
-    scene.add(Sphere(Vec3(3, 0, -3), 1));
-    scene.add(Sphere(Vec3(0, 0, -3), 1));
-    scene.add(Sphere(Vec3(0, 0, 3), 1));
+    scene.add(Sphere(Vec3(0, 0, -6), 1, Diffuse, Vec3(0.5f, 0.5f, 0.5f)));
+    scene.add(Sphere(Vec3(3, 0, -3), 1, Diffuse, Vec3(0.5f, 0.5f, 0.5f)));
+    scene.add(Sphere(Vec3(0, 0, -3), 1, Diffuse, Vec3(0.5f, 0.5f, 0.5f)));
+    scene.add(Sphere(Vec3(0, 0, 3), 1, Diffuse, Vec3(0.5f, 0.5f, 0.5f)));
 
     const auto hits = scene.get_hits(ray);
     ASSERT_EQ(hits.size(), 2u);
@@ -62,7 +62,7 @@ TEST(Camera, ScatterAttenuatesSkyAfterBounce) {
     EXPECT_EQ(empty_camera.scatter(ray, 0), Vec3(0.75f, 0.85f, 1.0f));
 
     Scene scene;
-    scene.add(Sphere(Vec3(0, 0, -3), 1));
+    scene.add(Sphere(Vec3(0, 0, -3), 1, Diffuse, Vec3(0.5f, 0.5f, 0.5f)));
     Camera camera(scene, Vec3(), 1, 2, 1, 32, std::mt19937(42));
     EXPECT_EQ(camera.scatter(ray, 0), Vec3());
 
