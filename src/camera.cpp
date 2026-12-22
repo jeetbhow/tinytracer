@@ -1,5 +1,6 @@
 #include "camera.h"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 #include <utility>
@@ -48,6 +49,13 @@ static float reflectance(float cosine, float eta_ratio) {
     return base + (1.0f - base) * std::pow(1.0f - cosine, 5.0f);
 }
 
+// Schlick's approximation for metals, where the albedo is the head-on reflectance.
+// Reflections brighten toward white at grazing angles.
+static Vec3 metal_reflectance(float cosine, const Vec3& albedo) {
+    const Vec3 white(1.0f, 1.0f, 1.0f);
+    return albedo + (white - albedo) * std::pow(1.0f - cosine, 5.0f);
+}
+
 Vec3 Camera::glass_direction(const Vec3& direction, const Vec3& normal, bool entering) {
     constexpr float glass_index = 1.5f;
     const float eta_ratio = entering ? 1.0f / glass_index : glass_index;
@@ -90,10 +98,14 @@ Vec3 Camera::scatter(const Ray& ray, int max_bounces) {
         const Vec3 normal = entering ? hit.normal : -hit.normal;
        
         Vec3 direction;
+        Vec3 tint = hit.albedo;
         switch (hit.material) {
-            case Metal:
+            case Metal: {
+                const float cosine = -current_ray.direction.normalized().dot(normal.normalized());
+                tint = metal_reflectance(std::clamp(cosine, 0.0f, 1.0f), hit.albedo);
                 direction = Vec3::reflect(current_ray.direction, normal);
                 break;
+            }
             case Glass:
                 direction = glass_direction(current_ray.direction, normal, entering);
                 break;
@@ -103,7 +115,7 @@ Vec3 Camera::scatter(const Ray& ray, int max_bounces) {
         }
 
         current_ray = Ray(hit.point, direction);
-        attenuation *= hit.albedo;
+        attenuation *= tint;
         --max_bounces;
     }
 }
