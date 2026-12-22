@@ -24,6 +24,8 @@ public:
     void capture(Image& image);
 
 private:
+    Vec3 glass_direction(const Vec3& direction, const Vec3& normal, bool entering);
+
     Vec3 origin_;
     Vec3 horizontal_;
     Vec3 vertical_;

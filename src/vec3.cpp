@@ -1,4 +1,5 @@
 #include "vec3.h"
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 #include <random>
@@ -29,6 +30,20 @@ Vec3 Vec3::diffuse(const Vec3& normal, std::mt19937& generator) {
 Vec3 Vec3::reflect(const Vec3& direction, const Vec3& normal) {
     const Vec3 unit_normal = normal.normalized();
     return direction - 2.0f * direction.dot(unit_normal) * unit_normal;
+}
+
+std::optional<Vec3> Vec3::refract(const Vec3& direction, const Vec3& normal, float eta_ratio) {
+    const Vec3 unit_direction = direction.normalized();
+    const Vec3 unit_normal = normal.normalized();
+    const float cos_theta = std::min(1.0f, -unit_direction.dot(unit_normal));
+    const Vec3 perpendicular = eta_ratio * (unit_direction + cos_theta * unit_normal);
+    const float parallel_squared = 1.0f - perpendicular.dot(perpendicular);
+
+    if (parallel_squared < 0.0f) {
+        return std::nullopt;
+    }
+
+    return perpendicular - std::sqrt(parallel_squared) * unit_normal;
 }
 
 float Vec3::dot(const Vec3& rhs) const {
