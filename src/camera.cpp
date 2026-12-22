@@ -58,8 +58,19 @@ Vec3 Camera::scatter(const Ray& ray, int max_bounces) {
 
         const HitRecord& hit = hits.front();
         const Vec3 normal = current_ray.direction.dot(hit.normal) > 0.0f ? -hit.normal : hit.normal;
-        current_ray = Ray(hit.point, Vec3::diffuse(normal, generator_));
-        
+        Vec3 direction;
+
+        switch (hit.material) {
+            case Metal:
+                direction = Vec3::reflect(current_ray.direction, normal);
+                break;
+            case Diffuse:
+            case Glass:  // Refraction is not implemented yet.
+                direction = Vec3::diffuse(normal, generator_);
+                break;
+        }
+
+        current_ray = Ray(hit.point, direction);
         attenuation *= hit.albedo;
         --max_bounces;
     }

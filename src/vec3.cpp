@@ -26,6 +26,11 @@ Vec3 Vec3::diffuse(const Vec3& normal, std::mt19937& generator) {
     return direction.normalized();
 }
 
+Vec3 Vec3::reflect(const Vec3& direction, const Vec3& normal) {
+    const Vec3 unit_normal = normal.normalized();
+    return direction - 2.0f * direction.dot(unit_normal) * unit_normal;
+}
+
 float Vec3::dot(const Vec3& rhs) const {
     return x * rhs.x + y * rhs.y + z * rhs.z;
 }

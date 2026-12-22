@@ -12,6 +12,7 @@ struct Vec3 {
 
     static Vec3 random_unit(std::mt19937& generator);
     static Vec3 diffuse(const Vec3& normal, std::mt19937& generator);
+    static Vec3 reflect(const Vec3& direction, const Vec3& normal);
 
     float dot(const Vec3& rhs) const;
     float length() const;
