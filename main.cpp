@@ -31,10 +31,8 @@ int main() {
 }
 
 Scene cornell_box() {
-    const float fov = 53.13f;
-    const unsigned short samples = 32;
-    const unsigned char max_bounces = 10;
-    const Camera camera(Vec3{}, Vec3{0, 0, -3}, fov, samples, max_bounces);
+    Camera camera;
+    camera.fov = 53.13f;
 
     const float no_sky = 0.0f;
     Scene scene(camera, no_sky);
@@ -75,12 +73,10 @@ Scene cornell_box() {
 }
 
 Scene outdoor() {
-    const Vec3 position(4.0f, 3.5f, 6.0f);
-    const Vec3 look_at(0.0f, 0.7f, 0.0f);
-    const float fov = 60.0f;
-    const unsigned short samples = 32;
-    const unsigned char max_bounces = 10;
-    const Camera camera(position, look_at, fov, samples, max_bounces);
+    Camera camera;
+    camera.position = Vec3(4.0f, 3.5f, 6.0f);
+    camera.look_at = Vec3(0.0f, 0.7f, 0.0f);
+    camera.fov = 60.0f;
 
     const float daylight = 1.0f;
     Scene scene(camera, daylight);
