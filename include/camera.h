@@ -8,29 +8,34 @@
 
 class Camera {
 public:
+    Vec3 position;
+    float aspect_ratio;
+    float fov;
+    unsigned char samples;
+
     Camera(
         Scene scene = Scene(),
-        const Vec3& origin = Vec3(), 
+        const Vec3& position = Vec3(), 
         float aspect_ratio = 16.0f / 9.0f,
-        float viewport_height = 2.0f, 
-        float focal_length = 1.0f,
-        int samples = 32,
+        float fov = 90.0f,
+        unsigned char samples = 32,
         std::mt19937 rng = std::mt19937(std::random_device{}())
     );
 
     void capture(Image& image);
 
 private:
+    static constexpr float focal_length_ = 1.0f;
+
+    void init_viewport();
     Ray get_ray(float u, float v) const;
     Vec3 trace(Ray ray, int max_bounces = 10);
     Ray scatter(const Ray& ray, const HitRecord& hit, Vec3& attenuation);
     Vec3 glass_direction(const Vec3& direction, const Vec3& normal, bool entering);
 
-    Vec3 origin_;
     Vec3 horizontal_;
     Vec3 vertical_;
     Vec3 top_left_;
-    int samples_;
     Scene scene_;
     std::mt19937 rng_;
 };

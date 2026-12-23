@@ -1,6 +1,7 @@
 #include "camera.h"
 
 #include <cmath>
+#include <numbers>
 #include <utility>
 
 namespace {
@@ -29,23 +30,29 @@ namespace {
 
 Camera::Camera(
     Scene scene,
-    const Vec3& origin,
+    const Vec3& position,
     float aspect_ratio,
-    float viewport_height,
-    float focal_length,
-    int samples,
+    float fov,
+    unsigned char samples,
     std::mt19937 rng
-) : origin_(origin),
-    horizontal_(aspect_ratio * viewport_height, 0.0f, 0.0f),
-    vertical_(0.0f, -viewport_height, 0.0f),
-    top_left_(origin - horizontal_ / 2.0f - vertical_ / 2.0f - Vec3(0.0f, 0.0f, focal_length)),
-    samples_(samples),
+) : position(position),
+    aspect_ratio(aspect_ratio),
+    fov(fov),
+    samples(samples),
     scene_(std::move(scene)),
     rng_(std::move(rng)) {}
 
+void Camera::init_viewport() {
+    const float radians = fov * std::numbers::pi_v<float> / 180.0f;
+    const float viewport_height = 2.0f * focal_length_ * std::tan(radians / 2.0f);
+    horizontal_ = Vec3(aspect_ratio * viewport_height, 0.0f, 0.0f);
+    vertical_ = Vec3(0.0f, -viewport_height, 0.0f);
+    top_left_ = position - horizontal_ / 2.0f - vertical_ / 2.0f - Vec3(0.0f, 0.0f, focal_length_);
+}
+
 Ray Camera::get_ray(float u, float v) const {
-    const Vec3 direction = top_left_ + u * horizontal_ + v * vertical_ - origin_;
-    return Ray(origin_, direction.normalized());
+    const Vec3 direction = top_left_ + u * horizontal_ + v * vertical_ - position;
+    return Ray(position, direction.normalized());
 }
 
 Vec3 Camera::glass_direction(const Vec3& direction, const Vec3& normal, bool entering) {
@@ -114,16 +121,18 @@ Vec3 Camera::trace(Ray ray, int max_bounces) {
 }
 
 void Camera::capture(Image& image) {
+    init_viewport();
+
     std::uniform_real_distribution<float> offset(-0.5f, 0.5f);
     for (int y = 0; y < image.height; ++y) {
         for (int x = 0; x < image.width; ++x) {
             Vec3 color;
-            for (int sample = 0; sample < samples_; ++sample) {
+            for (int sample = 0; sample < samples; ++sample) {
                 const float u = (x + 0.5f + offset(rng_)) / image.width;
                 const float v = (y + 0.5f + offset(rng_)) / image.height;
                 color += trace(get_ray(u, v));
             }
-            image.set_pixel(x, y, color / static_cast<float>(samples_));
+            image.set_pixel(x, y, color / static_cast<float>(samples));
         }
     }
 }

@@ -45,10 +45,9 @@ int main() {
     scene.add(metal_ball);
     scene.add(glass_ball);
 
-    const float viewport_height = 2.0f;
-    const float focal_length = 2.0f;
+    const float fov = 53.13f;
     const int samples = 32;
-    Camera camera(scene, Vec3(), aspect_ratio, viewport_height, focal_length, samples);
+    Camera camera(scene, Vec3(), aspect_ratio, fov, samples);
     camera.capture(image);
 
     if (!image.write_ppm("render.ppm")) {
