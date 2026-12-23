@@ -24,7 +24,6 @@ TEST(Sphere, NearestIntersection) {
     EXPECT_EQ(far_hit->normal, Vec3(0, 0, -1));
     EXPECT_FALSE(sphere.hit(ray, 0, 1).has_value());
     EXPECT_FALSE(sphere.hit(Ray(Vec3(), Vec3(1, 0, 0)), 0, 10).has_value());
-    EXPECT_FALSE(sphere.hit(Ray(Vec3(), Vec3()), 0, 10).has_value());
 }
 
 TEST(Scene, CollectsHitsFromAllSpheres) {

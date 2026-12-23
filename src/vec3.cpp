@@ -60,11 +60,7 @@ Vec3 Vec3::normalized() const {
 }
 
 Vec3& Vec3::normalize() {
-    const float magnitude = length();
-    if (magnitude != 0.0f) {
-        *this /= magnitude;
-    }
-    return *this;
+    return *this /= length();
 }
 
 Vec3 Vec3::operator-() const {

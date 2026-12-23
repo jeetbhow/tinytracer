@@ -1,7 +1,6 @@
 #include "camera.h"
 
 #include <cmath>
-#include <stdexcept>
 #include <utility>
 
 Camera::Camera(
@@ -18,19 +17,7 @@ Camera::Camera(
     top_left_(origin - horizontal_ / 2.0f - vertical_ / 2.0f - Vec3(0.0f, 0.0f, focal_length)),
     samples_(samples),
     scene_(std::move(scene)),
-    generator_(std::move(generator)) {
-    if (
-        !std::isfinite(aspect_ratio) || aspect_ratio <= 0.0f ||
-        !std::isfinite(viewport_height) || viewport_height <= 0.0f ||
-        !std::isfinite(focal_length) || focal_length <= 0.0f
-    ) {
-        throw std::invalid_argument("Camera dimensions must be finite and positive");
-    }
-
-    if (samples_ <= 0) {
-        throw std::invalid_argument("Camera sample count must be positive");
-    }
-}
+    generator_(std::move(generator)) {}
 
 Ray Camera::get_ray(float u, float v) const {
     return Ray(origin_, top_left_ + u * horizontal_ + v * vertical_ - origin_);

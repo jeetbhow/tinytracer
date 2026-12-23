@@ -1,23 +1,13 @@
 #include "sphere.h"
 
 #include <cmath>
-#include <stdexcept>
 
 Sphere::Sphere(const Vec3& center, float radius, Material material, Vec3 albedo)
-    : center(center), radius(radius), material(material), albedo(albedo) {
-    if (!std::isfinite(radius) || radius <= 0.0f) {
-        throw std::invalid_argument("Sphere radius must be finite and positive");
-    }
-}
+    : center(center), radius(radius), material(material), albedo(albedo) {}
 
 std::optional<HitRecord> Sphere::hit(const Ray& ray, float t_min, float t_max) const {
     const Vec3 offset = ray.origin - center;
     const float a = ray.direction.dot(ray.direction);
-    
-    if (a == 0.0f) {
-        return std::nullopt;
-    }
-
     const float half_b = offset.dot(ray.direction);
     const float c = offset.dot(offset) - radius * radius;
     const float discriminant = half_b * half_b - a * c;

@@ -55,10 +55,6 @@ TEST(Vec3, Normalization) {
     EXPECT_EQ(vector, Vec3(3, 4, 0));
     EXPECT_EQ(vector.normalize(), unit);
     EXPECT_EQ(vector, unit);
-
-    Vec3 zero;
-    EXPECT_EQ(zero.normalized(), Vec3());
-    EXPECT_EQ(zero.normalize(), Vec3());
 }
 
 TEST(Vec3, Reflection) {

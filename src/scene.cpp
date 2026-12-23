@@ -1,15 +1,9 @@
 #include "scene.h"
 
 #include <algorithm>
-#include <cmath>
 #include <limits>
-#include <stdexcept>
 
-Scene::Scene(float sky_brightness) : sky_brightness(sky_brightness) {
-    if (!std::isfinite(sky_brightness) || sky_brightness < 0.0f) {
-        throw std::invalid_argument("Sky brightness must be finite and non-negative");
-    }
-}
+Scene::Scene(float sky_brightness) : sky_brightness(sky_brightness) {}
 
 void Scene::add(const Sphere& sphere) {
     spheres_.push_back(sphere);
