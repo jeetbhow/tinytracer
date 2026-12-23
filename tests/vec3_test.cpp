@@ -40,6 +40,16 @@ TEST(Vec3, DotProduct) {
     EXPECT_FLOAT_EQ(Vec3(1, 0, 0).dot(Vec3(0, 1, 0)), 0.0f);
 }
 
+TEST(Vec3, CrossProduct) {
+    const Vec3 a(1, 2, 3);
+    const Vec3 b(4, -5, 6);
+
+    EXPECT_EQ(Vec3::cross(a, b), Vec3(27, 6, -13));
+    EXPECT_EQ(Vec3::cross(b, a), Vec3(-27, -6, 13));
+    EXPECT_EQ(Vec3::cross(Vec3(1, 0, 0), Vec3(0, 1, 0)), Vec3(0, 0, 1));
+    EXPECT_EQ(Vec3::cross(a, a), Vec3());
+}
+
 TEST(Vec3, Length) {
     EXPECT_FLOAT_EQ(Vec3(2, -3, 6).length(), 7.0f);
     EXPECT_FLOAT_EQ(Vec3().length(), 0.0f);

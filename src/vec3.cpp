@@ -6,6 +6,12 @@
 
 Vec3::Vec3(float x, float y, float z) : x(x), y(y), z(z) {}
 
+Vec3 Vec3::cross(const Vec3& lhs, const Vec3& rhs) {
+    return Vec3(lhs.y * rhs.z - lhs.z * rhs.y,
+                lhs.z * rhs.x - lhs.x * rhs.z,
+                lhs.x * rhs.y - lhs.y * rhs.x);
+}
+
 Vec3 Vec3::random_unit(std::mt19937& rng) {
     std::uniform_real_distribution<float> height(-1.0f, 1.0f);
     std::uniform_real_distribution<float> angle(0.0f, 2.0f * std::numbers::pi_v<float>);

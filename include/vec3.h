@@ -11,6 +11,7 @@ struct Vec3 {
     Vec3() = default;
     Vec3(float x, float y, float z);
 
+    static Vec3 cross(const Vec3& lhs, const Vec3& rhs);
     static Vec3 random_unit(std::mt19937& rng);
     static Vec3 diffuse(const Vec3& normal, std::mt19937& rng);
     static Vec3 reflect(const Vec3& direction, const Vec3& normal);
