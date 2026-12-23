@@ -18,13 +18,12 @@ public:
         std::mt19937 generator = std::mt19937(std::random_device{}())
     );
 
-    // u and v range from zero to one, starting at the top-left corner.
-    Ray get_ray(float u, float v) const;
-    // Follows a ray onward from its first hit, scattering at most max_bounces times.
-    Vec3 scatter(Ray ray, HitRecord hit, int max_bounces = 10);
     void capture(Image& image);
 
 private:
+    Ray get_ray(float u, float v) const;
+    Vec3 trace(Ray ray, int max_bounces = 10);
+    Ray scatter(const Ray& ray, const HitRecord& hit, Vec3& attenuation);
     Vec3 glass_direction(const Vec3& direction, const Vec3& normal, bool entering);
 
     Vec3 origin_;
