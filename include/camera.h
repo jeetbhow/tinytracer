@@ -20,7 +20,7 @@ public:
 
     // u and v range from zero to one, starting at the top-left corner.
     Ray get_ray(float u, float v) const;
-    Vec3 scatter(const Ray& ray, int max_bounces = 10);
+    Vec3 scatter(Ray ray, int max_bounces = 10);
     void capture(Image& image);
 
 private:

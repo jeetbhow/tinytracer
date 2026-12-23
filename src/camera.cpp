@@ -1,6 +1,5 @@
 #include "camera.h"
 
-#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 #include <utility>
@@ -66,8 +65,8 @@ Vec3 Camera::glass_direction(const Vec3& direction, const Vec3& normal, bool ent
     }
 
     // Schlick needs the angle on the air side of the surface.
-    const float cosine = entering ? -direction.normalized().dot(normal.normalized())
-                                  : -refracted->dot(normal.normalized());
+    const float cosine = entering ? -direction.normalized().dot(normal)
+                                  : -refracted->dot(normal);
                                   
     std::uniform_real_distribution<float> chance(0.0f, 1.0f);
 
@@ -78,15 +77,14 @@ Vec3 Camera::glass_direction(const Vec3& direction, const Vec3& normal, bool ent
     return *refracted;
 }
 
-Vec3 Camera::scatter(const Ray& ray, int max_bounces) {
-    Ray current_ray = ray;
+Vec3 Camera::scatter(Ray ray, int max_bounces) {
     Vec3 attenuation(1.0f, 1.0f, 1.0f);
 
     while (true) {
-        const auto hits = scene_.get_hits(current_ray);
+        const auto hits = scene_.get_hits(ray);
         
         if (hits.empty()) {
-            return attenuation * sky_color(current_ray);
+            return attenuation * sky_color(ray);
         }
 
         if (max_bounces <= 0) {
@@ -94,27 +92,27 @@ Vec3 Camera::scatter(const Ray& ray, int max_bounces) {
         }
 
         const HitRecord& hit = hits.front();
-        const bool entering = current_ray.direction.dot(hit.normal) <= 0.0f;
+        const bool entering = ray.direction.dot(hit.normal) <= 0.0f;
         const Vec3 normal = entering ? hit.normal : -hit.normal;
        
         Vec3 direction;
         Vec3 tint = hit.albedo;
         switch (hit.material) {
             case Metal: {
-                const float cosine = -current_ray.direction.normalized().dot(normal.normalized());
-                tint = metal_reflectance(std::clamp(cosine, 0.0f, 1.0f), hit.albedo);
-                direction = Vec3::reflect(current_ray.direction, normal);
+                const float cosine = -ray.direction.normalized().dot(normal);
+                tint = metal_reflectance(cosine, hit.albedo);
+                direction = Vec3::reflect(ray.direction, normal);
                 break;
             }
             case Glass:
-                direction = glass_direction(current_ray.direction, normal, entering);
+                direction = glass_direction(ray.direction, normal, entering);
                 break;
             case Diffuse:
                 direction = Vec3::diffuse(normal, generator_);
                 break;
         }
 
-        current_ray = Ray(hit.point, direction);
+        ray = Ray(hit.point, direction);
         attenuation *= tint;
         --max_bounces;
     }
@@ -126,15 +124,12 @@ void Camera::capture(Image& image) {
     for (int y = 0; y < image.height; ++y) {
         for (int x = 0; x < image.width; ++x) {
             Vec3 color;
-            
             for (int sample = 0; sample < samples_; ++sample) {
                 const float u = (x + 0.5f + offset(generator_)) / image.width;
                 const float v = (y + 0.5f + offset(generator_)) / image.height;
                 const Ray ray = get_ray(u, v);
-                
                 color += scatter(ray);
             }
-
             image.set_pixel(x, y, color / static_cast<float>(samples_));
         }
     }
