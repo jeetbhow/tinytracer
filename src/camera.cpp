@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <numbers>
+#include <optional>
 #include <utility>
 
 namespace {
@@ -60,7 +61,7 @@ Ray Camera::get_ray(float u, float v) const {
 Vec3 Camera::trace(Ray ray) {
     Vec3 attenuation(1.0f, 1.0f, 1.0f);
     for (int bounce = 0; bounce <= max_bounces; ++bounce) {
-        const auto hit = scene_.closest_hit(ray);
+        const std::optional<HitRecord> hit = scene_.closest_hit(ray);
         if (!hit) {
             return attenuation * sky_color(ray, scene_.sky_brightness);
         }
@@ -104,7 +105,7 @@ Ray Camera::scatter(const Ray& ray, const HitRecord& hit, Vec3& attenuation) {
 
 Vec3 Camera::glass_direction(const Vec3& direction, const Vec3& normal, bool entering) {
     const float eta_ratio = entering ? 1.0f / glass_index : glass_index;
-    const auto refracted = Vec3::refract(direction, normal, eta_ratio);
+    const std::optional<Vec3> refracted = Vec3::refract(direction, normal, eta_ratio);
 
     if (!refracted) {
         return Vec3::reflect(direction, normal);

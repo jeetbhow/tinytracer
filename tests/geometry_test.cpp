@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <optional>
 
 #include "scene.h"
 #include "sphere.h"
@@ -11,13 +12,13 @@ TEST(Ray, PointAtParameter) {
 TEST(Sphere, NearestIntersection) {
     const Sphere sphere(Vec3(0, 0, -5), 1, Material::Diffuse, Vec3(0.5f, 0.5f, 0.5f));
     const Ray ray(Vec3(), Vec3(0, 0, -2));
-    const auto near_hit = sphere.hit(ray, 0, 10);
+    const std::optional<HitRecord> near_hit = sphere.hit(ray, 0, 10);
     ASSERT_TRUE(near_hit.has_value());
     EXPECT_FLOAT_EQ(near_hit->t, 2);
     EXPECT_EQ(near_hit->point, Vec3(0, 0, -4));
     EXPECT_EQ(near_hit->outward_normal, Vec3(0, 0, 1));
 
-    const auto far_hit = sphere.hit(ray, 2.5f, 10);
+    const std::optional<HitRecord> far_hit = sphere.hit(ray, 2.5f, 10);
     ASSERT_TRUE(far_hit.has_value());
     EXPECT_FLOAT_EQ(far_hit->t, 3);
     EXPECT_EQ(far_hit->point, Vec3(0, 0, -6));
@@ -36,7 +37,7 @@ TEST(Scene, ReturnsClosestHit) {
     scene.add(Sphere(Vec3(0, 0, -3), 1, Material::Diffuse, Vec3(0.5f, 0.5f, 0.5f)));
     scene.add(Sphere(Vec3(0, 0, 3), 1, Material::Diffuse, Vec3(0.5f, 0.5f, 0.5f)));
 
-    const auto hit = scene.closest_hit(ray);
+    const std::optional<HitRecord> hit = scene.closest_hit(ray);
     ASSERT_TRUE(hit.has_value());
     EXPECT_FLOAT_EQ(hit->t, 2);
     EXPECT_EQ(hit->point, Vec3(0, 0, -2));

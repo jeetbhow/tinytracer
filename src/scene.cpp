@@ -13,7 +13,7 @@ std::optional<HitRecord> Scene::closest_hit(const Ray& ray) const {
     float t_max = std::numeric_limits<float>::infinity();
 
     for (const Sphere& sphere : spheres_) {
-        if (const auto record = sphere.hit(ray, 0.001f, t_max)) {
+        if (const std::optional<HitRecord> record = sphere.hit(ray, 0.001f, t_max)) {
             closest = record;
             t_max = record->t;
         }

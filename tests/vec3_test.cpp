@@ -1,5 +1,6 @@
 #include <cmath>
 #include <gtest/gtest.h>
+#include <optional>
 #include "vec3.h"
 
 TEST(Vec3, Arithmetic) {
@@ -65,7 +66,7 @@ TEST(Vec3, Reflection) {
 TEST(Vec3, Refraction) {
     EXPECT_EQ(Vec3::refract(Vec3(0, 0, -2), Vec3(0, 0, 1), 1.5f), Vec3(0, 0, -1));
 
-    const auto bent = Vec3::refract(Vec3(1, -1, 0), Vec3(0, 1, 0), 1.0f / 1.5f);
+    const std::optional<Vec3> bent = Vec3::refract(Vec3(1, -1, 0), Vec3(0, 1, 0), 1.0f / 1.5f);
     ASSERT_TRUE(bent.has_value());
     EXPECT_NEAR(bent->x, std::sqrt(0.5f) / 1.5f, 1e-6f);
     EXPECT_NEAR(bent->length(), 1.0f, 1e-6f);
