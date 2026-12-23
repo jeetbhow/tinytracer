@@ -46,10 +46,10 @@ void Camera::capture(Image& image) {
 
 void Camera::init_viewport() {
     const float radians = fov * std::numbers::pi_v<float> / 180.0f;
-    const float viewport_height = 2.0f * focal_length_ * std::tan(radians / 2.0f);
+    const float viewport_height = 2.0f * FOCAL_LENGTH * std::tan(radians / 2.0f);
     horizontal_ = Vec3(aspect_ratio * viewport_height, 0.0f, 0.0f);
     vertical_ = Vec3(0.0f, -viewport_height, 0.0f);
-    top_left_ = position - horizontal_ / 2.0f - vertical_ / 2.0f - Vec3(0.0f, 0.0f, focal_length_);
+    top_left_ = position - horizontal_ / 2.0f - vertical_ / 2.0f - Vec3(0.0f, 0.0f, FOCAL_LENGTH);
 }
 
 Ray Camera::get_ray(float u, float v) const {

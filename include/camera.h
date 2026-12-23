@@ -25,7 +25,7 @@ public:
     void capture(Image& image);
 
 private:
-    static constexpr float focal_length_ = 1.0f;
+    static constexpr float FOCAL_LENGTH = 1.0f;
 
     void init_viewport();
     Ray get_ray(float u, float v) const;
