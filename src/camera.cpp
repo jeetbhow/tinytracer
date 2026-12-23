@@ -101,17 +101,16 @@ Ray Camera::scatter(const Ray& ray, const HitRecord& hit, Vec3& attenuation) {
 Vec3 Camera::trace(Ray ray, int max_bounces) {
     Vec3 attenuation(1.0f, 1.0f, 1.0f);
     for (int bounce = 0; bounce <= max_bounces; ++bounce) {
-        const auto hits = scene_.get_hits(ray);
-        if (hits.empty()) {
+        const auto hit = scene_.closest_hit(ray);
+        if (!hit) {
             return attenuation * sky_color(ray, scene_.sky_brightness);
         }
 
-        const HitRecord& hit = hits.front();
-        if (hit.material == Material::Emissive) {
-            return attenuation * hit.albedo;
+        if (hit->material == Material::Emissive) {
+            return attenuation * hit->albedo;
         }
 
-        ray = scatter(ray, hit, attenuation);
+        ray = scatter(ray, *hit, attenuation);
     }
 
     return Vec3{};

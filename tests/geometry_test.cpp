@@ -26,20 +26,19 @@ TEST(Sphere, NearestIntersection) {
     EXPECT_FALSE(sphere.hit(Ray(Vec3(), Vec3(1, 0, 0)), 0, 10).has_value());
 }
 
-TEST(Scene, CollectsHitsFromAllSpheres) {
+TEST(Scene, ReturnsClosestHit) {
     Scene scene;
     const Ray ray(Vec3(), Vec3(0, 0, -1));
-    EXPECT_TRUE(scene.get_hits(ray).empty());
+    EXPECT_FALSE(scene.closest_hit(ray).has_value());
 
     scene.add(Sphere(Vec3(0, 0, -6), 1, Material::Diffuse, Vec3(0.5f, 0.5f, 0.5f)));
     scene.add(Sphere(Vec3(3, 0, -3), 1, Material::Diffuse, Vec3(0.5f, 0.5f, 0.5f)));
     scene.add(Sphere(Vec3(0, 0, -3), 1, Material::Diffuse, Vec3(0.5f, 0.5f, 0.5f)));
     scene.add(Sphere(Vec3(0, 0, 3), 1, Material::Diffuse, Vec3(0.5f, 0.5f, 0.5f)));
 
-    const auto hits = scene.get_hits(ray);
-    ASSERT_EQ(hits.size(), 2u);
-    EXPECT_FLOAT_EQ(hits[0].t, 2);
-    EXPECT_FLOAT_EQ(hits[1].t, 5);
-    EXPECT_EQ(hits[1].point, Vec3(0, 0, -5));
-    EXPECT_EQ(hits[1].outward_normal, Vec3(0, 0, 1));
+    const auto hit = scene.closest_hit(ray);
+    ASSERT_TRUE(hit.has_value());
+    EXPECT_FLOAT_EQ(hit->t, 2);
+    EXPECT_EQ(hit->point, Vec3(0, 0, -2));
+    EXPECT_EQ(hit->outward_normal, Vec3(0, 0, 1));
 }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <vector>
 
 #include "sphere.h"
@@ -11,7 +12,7 @@ public:
     explicit Scene(float sky_brightness = 1.0f);
 
     void add(const Sphere& sphere);
-    std::vector<HitRecord> get_hits(const Ray& ray) const;
+    std::optional<HitRecord> closest_hit(const Ray& ray) const;
 
 private:
     std::vector<Sphere> spheres_;
