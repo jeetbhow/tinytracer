@@ -48,7 +48,7 @@ int main() {
     const float fov = 53.13f;
     const unsigned short samples = 32;
     const unsigned char max_bounces = 10;
-    Camera camera(scene, Vec3(), fov, samples, max_bounces);
+    Camera camera(scene, Vec3{}, Vec3{0, 0, -3}, fov, samples, max_bounces);
     camera.capture(image);
 
     if (!image.write_ppm("render.ppm")) {

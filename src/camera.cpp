@@ -9,19 +9,21 @@ namespace {
     constexpr float glass_index = 1.5f;
 
     Vec3 sky_color(const Ray& ray, float brightness);
-    Vec3 metal_reflectance(float cosine, const Vec3& albedo);
+    Vec3 metal_reflectance(float cosine, Vec3 albedo);
     float glass_reflectance(float cosine, float eta_ratio);
     float schlick_weight(float cosine);
 }
 
 Camera::Camera(
     Scene scene,
-    const Vec3& position,
+    Vec3 position,
+    Vec3 look_at,
     float fov,
     unsigned short samples,
     unsigned char max_bounces,
     std::mt19937 rng
 ) : position(position),
+    look_at(look_at),
     fov(fov),
     samples(samples),
     max_bounces(max_bounces),
@@ -48,13 +50,13 @@ void Camera::capture(Image& image) {
 void Camera::init_viewport(float aspect_ratio) {
     const float radians = fov * std::numbers::pi_v<float> / 180.0f;
     const float viewport_height = 2.0f * FOCAL_LENGTH * std::tan(radians / 2.0f);
-    horizontal_ = Vec3(aspect_ratio * viewport_height, 0.0f, 0.0f);
-    vertical_ = Vec3(0.0f, -viewport_height, 0.0f);
-    top_left_ = position - horizontal_ / 2.0f - vertical_ / 2.0f - Vec3(0.0f, 0.0f, FOCAL_LENGTH);
+    right = Vec3(aspect_ratio * viewport_height, 0.0f, 0.0f);
+    up_ = Vec3(0.0f, -viewport_height, 0.0f);
+    top_left_ = position - right / 2.0f - up_ / 2.0f - Vec3(0.0f, 0.0f, FOCAL_LENGTH);
 }
 
 Ray Camera::get_ray(float u, float v) const {
-    const Vec3 direction = top_left_ + u * horizontal_ + v * vertical_ - position;
+    const Vec3 direction = top_left_ + u * right + v * up_ - position;
     return Ray(position, direction.normalized());
 }
 
@@ -103,7 +105,7 @@ Ray Camera::scatter(const Ray& ray, const HitRecord& hit, Vec3& attenuation) {
     return Ray(hit.point, direction);
 }
 
-Vec3 Camera::glass_direction(const Vec3& direction, const Vec3& normal, bool entering) {
+Vec3 Camera::glass_direction(Vec3 direction, Vec3 normal, bool entering) {
     const float eta_ratio = entering ? 1.0f / glass_index : glass_index;
     const std::optional<Vec3> refracted = Vec3::refract(direction, normal, eta_ratio);
 
@@ -129,7 +131,7 @@ namespace {
         return brightness * ((1.0f - blend) * Vec3(1, 1, 1) + blend * Vec3(0.5f, 0.7f, 1));
     }
 
-    Vec3 metal_reflectance(float cosine, const Vec3& albedo) {
+    Vec3 metal_reflectance(float cosine, Vec3 albedo) {
         const Vec3 white(1.0f, 1.0f, 1.0f);
         return albedo + (white - albedo) * schlick_weight(cosine);
     }

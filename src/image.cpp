@@ -17,7 +17,7 @@ std::size_t Image::index(int x, int y) const {
     return static_cast<std::size_t>(y) * width + x;
 }
 
-void Image::set_pixel(int x, int y, const Vec3& color) {
+void Image::set_pixel(int x, int y, Vec3 color) {
     pixels_[index(x, y)] = color;
 }
 

@@ -13,7 +13,7 @@ public:
 
     Image(int width, int height);
 
-    void set_pixel(int x, int y, const Vec3& color);
+    void set_pixel(int x, int y, Vec3 color);
     bool write_ppm(const std::filesystem::path& path) const;
 
 private:

@@ -1,4 +1,4 @@
-tinytracer_lib = library(
+tinytracer_lib = static_library(
     'tinytracer_lib',
     'vec3.cpp',
     'ray.cpp',

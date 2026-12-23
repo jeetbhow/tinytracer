@@ -25,8 +25,8 @@ struct Sphere {
     Material material;
     Vec3 albedo;
 
-    Sphere(const Vec3& center, float radius, Material material, Vec3 albedo);
+    Sphere(Vec3 center, float radius, Material material, Vec3 albedo);
 
     std::optional<HitRecord> hit(const Ray& ray, float t_min, float t_max) const;
-    Vec3 normal_at(const Vec3& point) const;
+    Vec3 normal_at(Vec3 point) const;
 };

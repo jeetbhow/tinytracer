@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-Sphere::Sphere(const Vec3& center, float radius, Material material, Vec3 albedo)
+Sphere::Sphere(Vec3 center, float radius, Material material, Vec3 albedo)
     : center(center), radius(radius), material(material), albedo(albedo) {}
 
 std::optional<HitRecord> Sphere::hit(const Ray& ray, float t_min, float t_max) const {
@@ -30,6 +30,6 @@ std::optional<HitRecord> Sphere::hit(const Ray& ray, float t_min, float t_max) c
     return HitRecord{candidate, point, normal_at(point), material, albedo};
 }
 
-Vec3 Sphere::normal_at(const Vec3& point) const {
+Vec3 Sphere::normal_at(Vec3 point) const {
     return (point - center) / radius;
 }
