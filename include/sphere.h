@@ -4,7 +4,7 @@
 
 #include "ray.h"
 
-enum Material {
+enum class Material {
     Diffuse,
     Metal,
     Glass
@@ -14,7 +14,7 @@ struct HitRecord {
     float t = 0.0f;
     Vec3 point;
     Vec3 normal; // Always unit length, pointing outward.
-    Material material = Diffuse;
+    Material material = Material::Diffuse;
     Vec3 albedo;
 };
 
@@ -22,7 +22,7 @@ struct Sphere {
     Vec3 center;
     float radius;
     Material material;
-    Vec3 albedo; 
+    Vec3 albedo;
 
     Sphere(const Vec3& center, float radius, Material material, Vec3 albedo);
 

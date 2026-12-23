@@ -19,12 +19,12 @@ int main() {
     const Vec3 blue(0.15f, 0.3f, 0.7f);
     const Vec3 yellow(0.8f, 0.7f, 0.3f);
 
-    scene.add(Sphere(Vec3(0.0f, 0.0f, -2.5f), 0.75f, Metal, silver));
-    scene.add(Sphere(Vec3(-1.45f, -0.215f, -2.0f), 0.55f, Glass, clear));
-    scene.add(Sphere(Vec3(1.45f, -0.115f, -2.0f), 0.65f, Diffuse, blue));
+    scene.add(Sphere(Vec3(0.0f, 0.0f, -2.5f), 0.75f, Material::Metal, silver));
+    scene.add(Sphere(Vec3(-1.45f, -0.215f, -2.0f), 0.55f, Material::Glass, clear));
+    scene.add(Sphere(Vec3(1.45f, -0.115f, -2.0f), 0.65f, Material::Diffuse, blue));
     // Sits behind the glass sphere so that refraction is visible.
-    scene.add(Sphere(Vec3(-2.6f, -0.24f, -4.0f), 0.55f, Diffuse, red));
-    scene.add(Sphere(Vec3(0.0f, -100.75f, -3.0f), 100.0f, Diffuse, yellow));
+    scene.add(Sphere(Vec3(-2.6f, -0.24f, -4.0f), 0.55f, Material::Diffuse, red));
+    scene.add(Sphere(Vec3(0.0f, -100.75f, -3.0f), 100.0f, Material::Diffuse, yellow));
 
     Camera camera(scene, Vec3(), static_cast<float>(width) / height);
     camera.capture(image);

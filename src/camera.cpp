@@ -98,18 +98,20 @@ Vec3 Camera::scatter(Ray ray, int max_bounces) {
         Vec3 direction;
         Vec3 tint = hit.albedo;
         switch (hit.material) {
-            case Metal: {
+            case Material::Metal: {
                 const float cosine = -ray.direction.normalized().dot(normal);
                 tint = metal_reflectance(cosine, hit.albedo);
                 direction = Vec3::reflect(ray.direction, normal);
                 break;
             }
-            case Glass:
+            case Material::Glass: {
                 direction = glass_direction(ray.direction, normal, entering);
                 break;
-            case Diffuse:
+            }
+            case Material::Diffuse: {
                 direction = Vec3::diffuse(normal, generator_);
                 break;
+            }
         }
 
         ray = Ray(hit.point, direction);
