@@ -7,25 +7,10 @@
 namespace {
     constexpr float glass_index = 1.5f;
 
-    Vec3 sky_color(const Ray& ray, float brightness) {
-        const float blend = 0.5f * (ray.direction.y + 1.0f);
-        return brightness * ((1.0f - blend) * Vec3(1, 1, 1) + blend * Vec3(0.5f, 0.7f, 1));
-    }
-
-    float schlick_weight(float cosine) {
-        return std::pow(1.0f - cosine, 5.0f);
-    }
-
-    float glass_reflectance(float cosine, float eta_ratio) {
-        const float root = (1.0f - eta_ratio) / (1.0f + eta_ratio);
-        const float base = root * root;
-        return base + (1.0f - base) * schlick_weight(cosine);
-    }
-
-    Vec3 metal_reflectance(float cosine, const Vec3& albedo) {
-        const Vec3 white(1.0f, 1.0f, 1.0f);
-        return albedo + (white - albedo) * schlick_weight(cosine);
-    }
+    Vec3 sky_color(const Ray& ray, float brightness);
+    Vec3 metal_reflectance(float cosine, const Vec3& albedo);
+    float glass_reflectance(float cosine, float eta_ratio);
+    float schlick_weight(float cosine);
 }
 
 Camera::Camera(
@@ -33,7 +18,7 @@ Camera::Camera(
     const Vec3& position,
     float aspect_ratio,
     float fov,
-    unsigned char samples,
+    unsigned short samples,
     std::mt19937 rng
 ) : position(position),
     aspect_ratio(aspect_ratio),
@@ -41,6 +26,23 @@ Camera::Camera(
     samples(samples),
     scene_(std::move(scene)),
     rng_(std::move(rng)) {}
+
+void Camera::capture(Image& image) {
+    init_viewport();
+
+    std::uniform_real_distribution<float> offset(-0.5f, 0.5f);
+    for (int y = 0; y < image.height; ++y) {
+        for (int x = 0; x < image.width; ++x) {
+            Vec3 color;
+            for (int sample = 0; sample < samples; ++sample) {
+                const float u = (x + 0.5f + offset(rng_)) / image.width;
+                const float v = (y + 0.5f + offset(rng_)) / image.height;
+                color += trace(get_ray(u, v));
+            }
+            image.set_pixel(x, y, color / static_cast<float>(samples));
+        }
+    }
+}
 
 void Camera::init_viewport() {
     const float radians = fov * std::numbers::pi_v<float> / 180.0f;
@@ -55,24 +57,19 @@ Ray Camera::get_ray(float u, float v) const {
     return Ray(position, direction.normalized());
 }
 
-Vec3 Camera::glass_direction(const Vec3& direction, const Vec3& normal, bool entering) {
-    const float eta_ratio = entering ? 1.0f / glass_index : glass_index;
-    const auto refracted = Vec3::refract(direction, normal, eta_ratio);
-
-    if (!refracted) {
-        return Vec3::reflect(direction, normal);
+Vec3 Camera::trace(Ray ray, int max_bounces) {
+    Vec3 attenuation(1.0f, 1.0f, 1.0f);
+    for (int bounce = 0; bounce <= max_bounces; ++bounce) {
+        const auto hit = scene_.closest_hit(ray);
+        if (!hit) {
+            return attenuation * sky_color(ray, scene_.sky_brightness);
+        }
+        if (hit->material == Material::Emissive) {
+            return attenuation * hit->albedo;
+        }
+        ray = scatter(ray, *hit, attenuation);
     }
-
-    const float air_side_cosine = entering ? -direction.dot(normal)
-                                           : -refracted->dot(normal);
-
-    std::uniform_real_distribution<float> chance(0.0f, 1.0f);
-
-    if (chance(rng_) < glass_reflectance(air_side_cosine, eta_ratio)) {
-        return Vec3::reflect(direction, normal);
-    }
-
-    return *refracted;
+    return Vec3{};
 }
 
 Ray Camera::scatter(const Ray& ray, const HitRecord& hit, Vec3& attenuation) {
@@ -105,34 +102,44 @@ Ray Camera::scatter(const Ray& ray, const HitRecord& hit, Vec3& attenuation) {
     return Ray(hit.point, direction);
 }
 
-Vec3 Camera::trace(Ray ray, int max_bounces) {
-    Vec3 attenuation(1.0f, 1.0f, 1.0f);
-    for (int bounce = 0; bounce <= max_bounces; ++bounce) {
-        const auto hit = scene_.closest_hit(ray);
-        if (!hit) {
-            return attenuation * sky_color(ray, scene_.sky_brightness);
-        }
-        if (hit->material == Material::Emissive) {
-            return attenuation * hit->albedo;
-        }
-        ray = scatter(ray, *hit, attenuation);
+Vec3 Camera::glass_direction(const Vec3& direction, const Vec3& normal, bool entering) {
+    const float eta_ratio = entering ? 1.0f / glass_index : glass_index;
+    const auto refracted = Vec3::refract(direction, normal, eta_ratio);
+
+    if (!refracted) {
+        return Vec3::reflect(direction, normal);
     }
-    return Vec3{};
+
+    const float air_side_cosine = entering ? -direction.dot(normal)
+                                           : -refracted->dot(normal);
+
+    std::uniform_real_distribution<float> chance(0.0f, 1.0f);
+
+    if (chance(rng_) < glass_reflectance(air_side_cosine, eta_ratio)) {
+        return Vec3::reflect(direction, normal);
+    }
+
+    return *refracted;
 }
 
-void Camera::capture(Image& image) {
-    init_viewport();
+namespace {
+    Vec3 sky_color(const Ray& ray, float brightness) {
+        const float blend = 0.5f * (ray.direction.y + 1.0f);
+        return brightness * ((1.0f - blend) * Vec3(1, 1, 1) + blend * Vec3(0.5f, 0.7f, 1));
+    }
 
-    std::uniform_real_distribution<float> offset(-0.5f, 0.5f);
-    for (int y = 0; y < image.height; ++y) {
-        for (int x = 0; x < image.width; ++x) {
-            Vec3 color;
-            for (int sample = 0; sample < samples; ++sample) {
-                const float u = (x + 0.5f + offset(rng_)) / image.width;
-                const float v = (y + 0.5f + offset(rng_)) / image.height;
-                color += trace(get_ray(u, v));
-            }
-            image.set_pixel(x, y, color / static_cast<float>(samples));
-        }
+    Vec3 metal_reflectance(float cosine, const Vec3& albedo) {
+        const Vec3 white(1.0f, 1.0f, 1.0f);
+        return albedo + (white - albedo) * schlick_weight(cosine);
+    }
+
+    float glass_reflectance(float cosine, float eta_ratio) {
+        const float root = (1.0f - eta_ratio) / (1.0f + eta_ratio);
+        const float base = root * root;
+        return base + (1.0f - base) * schlick_weight(cosine);
+    }
+
+    float schlick_weight(float cosine) {
+        return std::pow(1.0f - cosine, 5.0f);
     }
 }

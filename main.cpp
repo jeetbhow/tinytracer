@@ -46,7 +46,7 @@ int main() {
     scene.add(glass_ball);
 
     const float fov = 53.13f;
-    const int samples = 32;
+    const unsigned short samples = 32;
     Camera camera(scene, Vec3(), aspect_ratio, fov, samples);
     camera.capture(image);
 

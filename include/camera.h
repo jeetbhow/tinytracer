@@ -11,14 +11,14 @@ public:
     Vec3 position;
     float aspect_ratio;
     float fov;
-    unsigned char samples;
+    unsigned short samples;
 
     Camera(
         Scene scene = Scene(),
         const Vec3& position = Vec3(), 
         float aspect_ratio = 16.0f / 9.0f,
         float fov = 90.0f,
-        unsigned char samples = 32,
+        unsigned short samples = 32,
         std::mt19937 rng = std::mt19937(std::random_device{}())
     );
 
