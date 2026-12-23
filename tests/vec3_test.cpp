@@ -57,7 +57,7 @@ TEST(Vec3, Length) {
 
 TEST(Vec3, Normalization) {
     Vec3 vector(3, 4, 0);
-    const Vec3 unit = vector.normalized();
+    const Vec3 unit = Vec3::normalize(vector);
 
     EXPECT_FLOAT_EQ(unit.x, 0.6f);
     EXPECT_FLOAT_EQ(unit.y, 0.8f);

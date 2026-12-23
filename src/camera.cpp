@@ -57,7 +57,7 @@ void Camera::init_viewport(float aspect_ratio) {
 
 Ray Camera::get_ray(float u, float v) const {
     const Vec3 direction = top_left_ + u * right + v * up_ - position;
-    return Ray(position, direction.normalized());
+    return Ray(position, Vec3::normalize(direction));
 }
 
 Vec3 Camera::trace(Ray ray) {

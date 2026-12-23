@@ -18,6 +18,10 @@ struct Vec3 {
                     lhs.x * rhs.y - lhs.y * rhs.x);
     }
 
+    static Vec3 normalize(Vec3 vector) {
+        return vector.normalize();
+    }
+
     static Vec3 random_unit(std::mt19937& rng);
     static Vec3 diffuse(Vec3 normal, std::mt19937& rng);
     static Vec3 reflect(Vec3 direction, Vec3 normal);
@@ -29,11 +33,6 @@ struct Vec3 {
 
     float length() const {
         return std::hypot(std::hypot(x, y), z);
-    }
-
-    Vec3 normalized() const {
-        Vec3 result = *this;
-        return result.normalize();
     }
 
     Vec3& normalize() {
@@ -124,6 +123,6 @@ constexpr bool operator!=(Vec3 lhs, Vec3 rhs) {
 }
 
 inline Vec3 Vec3::reflect(Vec3 direction, Vec3 normal) {
-    const Vec3 unit_normal = normal.normalized();
+    const Vec3 unit_normal = Vec3::normalize(normal);
     return direction - 2.0f * direction.dot(unit_normal) * unit_normal;
 }
