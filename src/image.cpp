@@ -5,9 +5,9 @@
 #include <fstream>
 
 static int to_channel(float value) {
-    // Colors are linear; apply gamma 2 encoding for display.
     const float linear = std::min(1.0f, std::max(0.0f, value));
-    return static_cast<int>(std::sqrt(linear) * 255.0f);
+    const float gamma_encoded = std::sqrt(linear);
+    return static_cast<int>(gamma_encoded * 255.0f);
 }
 
 Image::Image(int width, int height)

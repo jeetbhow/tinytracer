@@ -63,15 +63,12 @@ TEST(Vec3, Reflection) {
 }
 
 TEST(Vec3, Refraction) {
-    // Head-on rays and matched indices pass straight through.
     EXPECT_EQ(Vec3::refract(Vec3(0, 0, -2), Vec3(0, 0, 1), 1.5f), Vec3(0, 0, -1));
 
-    // Snell's law: the sine of the angle scales by the ratio of indices.
     const auto bent = Vec3::refract(Vec3(1, -1, 0), Vec3(0, 1, 0), 1.0f / 1.5f);
     ASSERT_TRUE(bent.has_value());
     EXPECT_NEAR(bent->x, std::sqrt(0.5f) / 1.5f, 1e-6f);
     EXPECT_NEAR(bent->length(), 1.0f, 1e-6f);
 
-    // A shallow ray leaving glass is totally internally reflected.
     EXPECT_FALSE(Vec3::refract(Vec3(1, -0.5f, 0), Vec3(0, 1, 0), 1.5f).has_value());
 }
