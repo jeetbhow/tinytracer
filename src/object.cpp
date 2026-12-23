@@ -1,4 +1,4 @@
-#include "sphere.h"
+#include "object.h"
 
 #include <cmath>
 

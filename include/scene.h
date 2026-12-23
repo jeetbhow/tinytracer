@@ -5,7 +5,7 @@
 
 #include "camera.h"
 #include "image.h"
-#include "sphere.h"
+#include "object.h"
 
 class Scene {
 public:

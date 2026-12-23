@@ -4,8 +4,8 @@
 
 #include "camera.h"
 #include "image.h"
+#include "object.h"
 #include "scene.h"
-#include "sphere.h"
 
 Scene cornell_box();
 Scene outdoor();

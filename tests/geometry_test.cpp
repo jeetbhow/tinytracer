@@ -2,8 +2,8 @@
 #include <memory>
 #include <optional>
 
+#include "object.h"
 #include "scene.h"
-#include "sphere.h"
 
 TEST(Ray, PointAtParameter) {
     const Ray ray(Vec3(1, 2, 3), Vec3(2, 0, -1));
