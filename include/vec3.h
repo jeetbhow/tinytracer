@@ -32,7 +32,7 @@ struct Vec3 {
     }
 
     float length() const {
-        return std::hypot(std::hypot(x, y), z);
+        return std::sqrt(dot(*this));
     }
 
     Vec3& normalize() {
