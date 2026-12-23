@@ -2,8 +2,7 @@
 
 #include <cmath>
 
-Sphere::Sphere(Vec3 center, float radius, Material material, Vec3 albedo)
-    : center(center), radius(radius), material(material), albedo(albedo) {}
+Sphere::Sphere(Vec3 center, float radius) : center(center), radius(radius) {}
 
 std::optional<HitRecord> Sphere::hit(const Ray& ray, float t_min, float t_max) const {
     const Vec3 offset = ray.origin - center;
@@ -27,7 +26,7 @@ std::optional<HitRecord> Sphere::hit(const Ray& ray, float t_min, float t_max) c
     }
 
     const Vec3 point = ray.at(candidate);
-    return HitRecord{candidate, point, normal_at(point), material, albedo};
+    return HitRecord{candidate, point, normal_at(point)};
 }
 
 Vec3 Sphere::normal_at(Vec3 point) const {

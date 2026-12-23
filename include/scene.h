@@ -11,9 +11,9 @@ public:
 
     explicit Scene(float sky_brightness = 1.0f);
 
-    void add(const Sphere& sphere);
+    void add(Object object);
     std::optional<HitRecord> closest_hit(const Ray& ray) const;
 
 private:
-    std::vector<Sphere> spheres_;
+    std::vector<Object> objs_;
 };

@@ -70,8 +70,8 @@ Vec3 Camera::trace(Ray ray) {
         if (!hit) {
             return attenuation * sky_color(ray, scene_.sky_brightness);
         }
-        if (hit->material == Material::Emissive) {
-            return attenuation * hit->albedo;
+        if (hit->object->material.type == Material::Type::Emissive) {
+            return attenuation * hit->object->albedo;
         }
         ray = scatter(ray, *hit, attenuation);
     }
@@ -83,23 +83,23 @@ Ray Camera::scatter(const Ray& ray, const HitRecord& hit, Vec3& attenuation) {
     const Vec3 normal = entering ? hit.outward_normal : -hit.outward_normal;
 
     Vec3 direction;
-    Vec3 tint = hit.albedo;
-    switch (hit.material) {
-        case Material::Metal: {
+    Vec3 tint = hit.object->albedo;
+    switch (hit.object->material.type) {
+        case Material::Type::Metal: {
             const float cosine = -ray.direction.dot(normal);
-            tint = metal_reflectance(cosine, hit.albedo);
+            tint = metal_reflectance(cosine, hit.object->albedo);
             direction = Vec3::reflect(ray.direction, normal);
             break;
         }
-        case Material::Glass: {
+        case Material::Type::Glass: {
             direction = glass_direction(ray.direction, normal, entering);
             break;
         }
-        case Material::Diffuse: {
+        case Material::Type::Diffuse: {
             direction = Vec3::diffuse(normal, rng_);
             break;
         }
-        case Material::Emissive: {
+        case Material::Type::Emissive: {
             break;
         }
     }
