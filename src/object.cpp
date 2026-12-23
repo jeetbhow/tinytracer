@@ -2,6 +2,10 @@
 
 #include <cmath>
 
+Vec3 HitRecord::facing_normal(const Ray& ray) const {
+    return ray.is_entering(outward_normal) ? outward_normal : -outward_normal;
+}
+
 Sphere::Sphere(Vec3 center, float radius) : center(center), radius(radius) {}
 
 std::optional<HitRecord> Sphere::hit(const Ray& ray, float t_min, float t_max) const {

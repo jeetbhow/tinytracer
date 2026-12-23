@@ -3,20 +3,18 @@
 #include <memory>
 #include <optional>
 
+#include "material.h"
 #include "ray.h"
 
 class Object;
-
-struct Material {
-    enum class Type { Diffuse, Metal, Glass, Emissive };
-    Type type;
-};
 
 struct HitRecord {
     float t = 0.0f;
     Vec3 point;
     Vec3 outward_normal;
     const Object* object = nullptr;
+
+    Vec3 facing_normal(const Ray& ray) const;
 };
 
 class Geometry {
@@ -40,6 +38,5 @@ public:
 class Object {
 public:
     std::unique_ptr<Geometry> geometry;
-    Material material;
-    Vec3 albedo;
+    std::shared_ptr<const Material> material;
 };

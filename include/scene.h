@@ -17,6 +17,7 @@ public:
     void add(Object object);
     void render(Image& image);
     std::optional<HitRecord> closest_hit(const Ray& ray) const;
+    Vec3 sky_color(const Ray& ray) const;
 
 private:
     std::vector<Object> objs_;

@@ -6,7 +6,6 @@
 #include "ray.h"
 
 class Scene;
-struct HitRecord;
 
 class Camera {
 public:
@@ -34,8 +33,6 @@ private:
     void init_viewport(float aspect_ratio);
     Ray get_ray(float u, float v) const;
     Vec3 trace(const Scene& scene, Ray ray);
-    Ray scatter(const Ray& ray, const HitRecord& hit, Vec3& attenuation);
-    Vec3 glass_direction(Vec3 direction, Vec3 normal, bool entering);
 
     Vec3 forward_;
     Vec3 right_;

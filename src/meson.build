@@ -2,6 +2,7 @@ tinytracer_lib = static_library(
     'tinytracer_lib',
     'vec3.cpp',
     'ray.cpp',
+    'material.cpp',
     'object.cpp',
     'scene.cpp',
     'camera.cpp',

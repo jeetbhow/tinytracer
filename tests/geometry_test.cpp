@@ -10,6 +10,20 @@ TEST(Ray, PointAtParameter) {
     EXPECT_EQ(ray.at(2), Vec3(5, 2, 1));
 }
 
+TEST(Ray, IsEntering) {
+    const Ray ray(Vec3(), Vec3(0, 0, -1));
+    EXPECT_TRUE(ray.is_entering(Vec3(0, 0, 1)));
+    EXPECT_FALSE(ray.is_entering(Vec3(0, 0, -1)));
+}
+
+TEST(HitRecord, FacingNormalOpposesRay) {
+    const Ray ray(Vec3(), Vec3(0, 0, -1));
+    const HitRecord front{1, Vec3(0, 0, -1), Vec3(0, 0, 1)};
+    const HitRecord back{1, Vec3(0, 0, -1), Vec3(0, 0, -1)};
+    EXPECT_EQ(front.facing_normal(ray), Vec3(0, 0, 1));
+    EXPECT_EQ(back.facing_normal(ray), Vec3(0, 0, 1));
+}
+
 TEST(Sphere, NearestIntersection) {
     const Sphere sphere(Vec3(0, 0, -5), 1);
     const Ray ray(Vec3(), Vec3(0, 0, -2));
@@ -29,16 +43,15 @@ TEST(Sphere, NearestIntersection) {
 }
 
 TEST(Scene, ReturnsClosestHit) {
-    const Material diffuse{Material::Type::Diffuse};
-    const Vec3 gray(0.5f, 0.5f, 0.5f);
+    const std::shared_ptr<const Material> gray = std::make_shared<Diffuse>(Vec3(0.5f, 0.5f, 0.5f));
     Scene scene;
     const Ray ray(Vec3(), Vec3(0, 0, -1));
     EXPECT_FALSE(scene.closest_hit(ray).has_value());
 
-    scene.add(Object{std::make_unique<Sphere>(Vec3(0, 0, -6), 1), diffuse, gray});
-    scene.add(Object{std::make_unique<Sphere>(Vec3(3, 0, -3), 1), diffuse, gray});
-    scene.add(Object{std::make_unique<Sphere>(Vec3(0, 0, -3), 1), diffuse, gray});
-    scene.add(Object{std::make_unique<Sphere>(Vec3(0, 0, 3), 1), diffuse, gray});
+    scene.add(Object{std::make_unique<Sphere>(Vec3(0, 0, -6), 1), gray});
+    scene.add(Object{std::make_unique<Sphere>(Vec3(3, 0, -3), 1), gray});
+    scene.add(Object{std::make_unique<Sphere>(Vec3(0, 0, -3), 1), gray});
+    scene.add(Object{std::make_unique<Sphere>(Vec3(0, 0, 3), 1), gray});
 
     const std::optional<HitRecord> hit = scene.closest_hit(ray);
     ASSERT_TRUE(hit.has_value());
