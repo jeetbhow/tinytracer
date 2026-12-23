@@ -19,11 +19,13 @@ Camera::Camera(
     float aspect_ratio,
     float fov,
     unsigned short samples,
+    unsigned char max_bounces,
     std::mt19937 rng
 ) : position(position),
     aspect_ratio(aspect_ratio),
     fov(fov),
     samples(samples),
+    max_bounces(max_bounces),
     scene_(std::move(scene)),
     rng_(std::move(rng)) {}
 
@@ -57,7 +59,7 @@ Ray Camera::get_ray(float u, float v) const {
     return Ray(position, direction.normalized());
 }
 
-Vec3 Camera::trace(Ray ray, int max_bounces) {
+Vec3 Camera::trace(Ray ray) {
     Vec3 attenuation(1.0f, 1.0f, 1.0f);
     for (int bounce = 0; bounce <= max_bounces; ++bounce) {
         const auto hit = scene_.closest_hit(ray);

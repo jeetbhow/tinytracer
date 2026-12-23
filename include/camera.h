@@ -12,6 +12,7 @@ public:
     float aspect_ratio;
     float fov;
     unsigned short samples;
+    unsigned char max_bounces;
 
     Camera(
         Scene scene = Scene(),
@@ -19,6 +20,7 @@ public:
         float aspect_ratio = 16.0f / 9.0f,
         float fov = 90.0f,
         unsigned short samples = 32,
+        unsigned char max_bounces = 10,
         std::mt19937 rng = std::mt19937(std::random_device{}())
     );
 
@@ -29,7 +31,7 @@ private:
 
     void init_viewport();
     Ray get_ray(float u, float v) const;
-    Vec3 trace(Ray ray, int max_bounces = 10);
+    Vec3 trace(Ray ray);
     Ray scatter(const Ray& ray, const HitRecord& hit, Vec3& attenuation);
     Vec3 glass_direction(const Vec3& direction, const Vec3& normal, bool entering);
 
