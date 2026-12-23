@@ -9,7 +9,7 @@
 
 Scene cornell_box();
 Scene outdoor();
-Object sphere_object(Vec3 center, float radius, std::shared_ptr<const Material> material);
+Object sphere_object(Vec3 position, float radius, std::shared_ptr<const Material> material);
 Object ball_on_ground(const Sphere& ground, float x, float z, float radius, std::shared_ptr<const Material> material);
 
 int main() {
@@ -95,7 +95,7 @@ Scene outdoor() {
     const float ground_radius = 100.0f;
     const Sphere ground(Vec3(0.0f, -ground_radius, 0.0f), ground_radius);
 
-    scene.add(sphere_object(ground.center, ground.radius, grass));
+    scene.add(sphere_object(ground.position, ground.radius, grass));
     scene.add(ball_on_ground(ground, 0.0f, 0.0f, 1.0f, silver));
     scene.add(ball_on_ground(ground, -2.2f, 0.6f, 0.8f, red));
     scene.add(ball_on_ground(ground, 2.0f, -1.2f, 0.9f, blue));
@@ -105,11 +105,11 @@ Scene outdoor() {
     return scene;
 }
 
-Object sphere_object(Vec3 center, float radius, std::shared_ptr<const Material> material) {
-    return Object{std::make_unique<Sphere>(center, radius), std::move(material)};
+Object sphere_object(Vec3 position, float radius, std::shared_ptr<const Material> material) {
+    return Object{std::make_unique<Sphere>(position, radius), std::move(material)};
 }
 
 Object ball_on_ground(const Sphere& ground, float x, float z, float radius, std::shared_ptr<const Material> material) {
     const Vec3 up = Vec3::normalize(Vec3(x, ground.radius, z));
-    return sphere_object(ground.center + (ground.radius + radius) * up, radius, std::move(material));
+    return sphere_object(ground.position + (ground.radius + radius) * up, radius, std::move(material));
 }

@@ -6,10 +6,8 @@ Vec3 HitRecord::facing_normal(const Ray& ray) const {
     return ray.is_entering(outward_normal) ? outward_normal : -outward_normal;
 }
 
-Sphere::Sphere(Vec3 center, float radius) : center(center), radius(radius) {}
-
 std::optional<HitRecord> Sphere::hit(const Ray& ray, float t_min, float t_max) const {
-    const Vec3 offset = ray.origin - center;
+    const Vec3 offset = ray.origin - position;
     const float a = ray.direction.dot(ray.direction);
     const float half_b = offset.dot(ray.direction);
     const float c = offset.dot(offset) - radius * radius;
@@ -34,5 +32,5 @@ std::optional<HitRecord> Sphere::hit(const Ray& ray, float t_min, float t_max) c
 }
 
 Vec3 Sphere::normal_at(Vec3 point) const {
-    return (point - center) / radius;
+    return (point - position) / radius;
 }

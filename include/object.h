@@ -19,6 +19,9 @@ struct HitRecord {
 
 class Geometry {
 public:
+    Vec3 position;
+
+    explicit Geometry(Vec3 position) : position(position) {}
     virtual ~Geometry() = default;
     virtual std::optional<HitRecord> hit(const Ray& ray, float t_min, float t_max) const = 0;
     virtual Vec3 normal_at(Vec3 point) const = 0;
@@ -26,10 +29,9 @@ public:
 
 class Sphere : public Geometry {
 public:
-    Vec3 center;
     float radius;
 
-    Sphere(Vec3 center, float radius);
+    Sphere(Vec3 position, float radius) : Geometry(position), radius(radius) {}
 
     std::optional<HitRecord> hit(const Ray& ray, float t_min, float t_max) const override;
     Vec3 normal_at(Vec3 point) const override;
