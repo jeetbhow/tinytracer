@@ -16,13 +16,11 @@ namespace {
 Camera::Camera(
     Scene scene,
     const Vec3& position,
-    float aspect_ratio,
     float fov,
     unsigned short samples,
     unsigned char max_bounces,
     std::mt19937 rng
 ) : position(position),
-    aspect_ratio(aspect_ratio),
     fov(fov),
     samples(samples),
     max_bounces(max_bounces),
@@ -30,7 +28,7 @@ Camera::Camera(
     rng_(std::move(rng)) {}
 
 void Camera::capture(Image& image) {
-    init_viewport();
+    init_viewport(static_cast<float>(image.width) / image.height);
 
     std::uniform_real_distribution<float> offset(-0.5f, 0.5f);
     for (int y = 0; y < image.height; ++y) {
@@ -46,7 +44,7 @@ void Camera::capture(Image& image) {
     }
 }
 
-void Camera::init_viewport() {
+void Camera::init_viewport(float aspect_ratio) {
     const float radians = fov * std::numbers::pi_v<float> / 180.0f;
     const float viewport_height = 2.0f * FOCAL_LENGTH * std::tan(radians / 2.0f);
     horizontal_ = Vec3(aspect_ratio * viewport_height, 0.0f, 0.0f);
