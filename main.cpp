@@ -77,6 +77,9 @@ Scene outdoor() {
     camera.position = Vec3(4.0f, 3.5f, 6.0f);
     camera.look_at = Vec3(0.0f, 0.7f, 0.0f);
     camera.fov = 60.0f;
+    camera.samples = 128;
+    camera.aperture_radius = 0.15f;
+    camera.focus_distance = (camera.look_at - camera.position).length();
 
     const float daylight = 1.0f;
     Scene scene(camera, daylight);
