@@ -34,14 +34,14 @@ Camera::Camera(
     float viewport_height,
     float focal_length,
     int samples,
-    std::mt19937 generator
+    std::mt19937 rng
 ) : origin_(origin),
     horizontal_(aspect_ratio * viewport_height, 0.0f, 0.0f),
     vertical_(0.0f, -viewport_height, 0.0f),
     top_left_(origin - horizontal_ / 2.0f - vertical_ / 2.0f - Vec3(0.0f, 0.0f, focal_length)),
     samples_(samples),
     scene_(std::move(scene)),
-    generator_(std::move(generator)) {}
+    rng_(std::move(rng)) {}
 
 Ray Camera::get_ray(float u, float v) const {
     const Vec3 direction = top_left_ + u * horizontal_ + v * vertical_ - origin_;
@@ -61,7 +61,7 @@ Vec3 Camera::glass_direction(const Vec3& direction, const Vec3& normal, bool ent
 
     std::uniform_real_distribution<float> chance(0.0f, 1.0f);
 
-    if (chance(generator_) < glass_reflectance(air_side_cosine, eta_ratio)) {
+    if (chance(rng_) < glass_reflectance(air_side_cosine, eta_ratio)) {
         return Vec3::reflect(direction, normal);
     }
 
@@ -86,7 +86,7 @@ Ray Camera::scatter(const Ray& ray, const HitRecord& hit, Vec3& attenuation) {
             break;
         }
         case Material::Diffuse: {
-            direction = Vec3::diffuse(normal, generator_);
+            direction = Vec3::diffuse(normal, rng_);
             break;
         }
         case Material::Emissive: {
@@ -122,8 +122,8 @@ void Camera::capture(Image& image) {
         for (int x = 0; x < image.width; ++x) {
             Vec3 color;
             for (int sample = 0; sample < samples_; ++sample) {
-                const float u = (x + 0.5f + offset(generator_)) / image.width;
-                const float v = (y + 0.5f + offset(generator_)) / image.height;
+                const float u = (x + 0.5f + offset(rng_)) / image.width;
+                const float v = (y + 0.5f + offset(rng_)) / image.height;
                 color += trace(get_ray(u, v));
             }
             image.set_pixel(x, y, color / static_cast<float>(samples_));

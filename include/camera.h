@@ -15,7 +15,7 @@ public:
         float viewport_height = 2.0f, 
         float focal_length = 1.0f,
         int samples = 32,
-        std::mt19937 generator = std::mt19937(std::random_device{}())
+        std::mt19937 rng = std::mt19937(std::random_device{}())
     );
 
     void capture(Image& image);
@@ -32,5 +32,5 @@ private:
     Vec3 top_left_;
     int samples_;
     Scene scene_;
-    std::mt19937 generator_;
+    std::mt19937 rng_;
 };
