@@ -37,8 +37,8 @@ private:
     Vec3 glass_direction(Vec3 direction, Vec3 normal, bool entering);
 
     Vec3 forward_;
-    Vec3 right;
-    Vec3 up_;
+    Vec3 right_;
+    Vec3 down_;
     Vec3 top_left_;
     Scene scene_;
     std::mt19937 rng_;

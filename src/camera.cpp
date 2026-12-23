@@ -50,13 +50,16 @@ void Camera::capture(Image& image) {
 void Camera::init_viewport(float aspect_ratio) {
     const float radians = fov * std::numbers::pi_v<float> / 180.0f;
     const float viewport_height = 2.0f * FOCAL_LENGTH * std::tan(radians / 2.0f);
-    right = Vec3(aspect_ratio * viewport_height, 0.0f, 0.0f);
-    up_ = Vec3(0.0f, -viewport_height, 0.0f);
-    top_left_ = position - right / 2.0f - up_ / 2.0f - Vec3(0.0f, 0.0f, FOCAL_LENGTH);
+    
+    // Coordinate frame setup
+    forward_ = Vec3::normalize(look_at - position);
+    right_ = (aspect_ratio * viewport_height) * Vec3::cross(forward_, WORLD_UP).normalize();
+    down_ = -viewport_height * Vec3::cross(right_, forward_).normalize();
+    top_left_ = position + FOCAL_LENGTH * forward_ - right_ / 2.0f - down_ / 2.0f;
 }
 
 Ray Camera::get_ray(float u, float v) const {
-    const Vec3 direction = top_left_ + u * right + v * up_ - position;
+    const Vec3 direction = top_left_ + u * right_ + v * down_ - position;
     return Ray(position, Vec3::normalize(direction));
 }
 
