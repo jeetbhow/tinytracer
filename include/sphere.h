@@ -7,7 +7,8 @@
 enum class Material {
     Diffuse,
     Metal,
-    Glass
+    Glass,
+    Emissive,
 };
 
 struct HitRecord {

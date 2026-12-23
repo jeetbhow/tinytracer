@@ -36,9 +36,9 @@ Ray Camera::get_ray(float u, float v) const {
     return Ray(origin_, top_left_ + u * horizontal_ + v * vertical_ - origin_);
 }
 
-static Vec3 sky_color(const Ray& ray) {
+static Vec3 sky_color(const Ray& ray, float brightness) {
     const float blend = 0.5f * (ray.direction.normalized().y + 1.0f);
-    return (1.0f - blend) * Vec3(1, 1, 1) + blend * Vec3(0.5f, 0.7f, 1);
+    return brightness * ((1.0f - blend) * Vec3(1, 1, 1) + blend * Vec3(0.5f, 0.7f, 1));
 }
 
 // Schlick's approximation of the fraction of light reflected by a dielectric.
@@ -100,16 +100,19 @@ Vec3 Camera::scatter(Ray ray, HitRecord hit, int max_bounces) {
                 direction = Vec3::diffuse(normal, generator_);
                 break;
             }
+            case Material::Emissive: {
+                return attenuation * hit.albedo;
+            }
         }
 
         ray = Ray(hit.point, direction);
         attenuation *= tint;
 
-        // The light source in this case is the sky, so we only return an
-        // attenuated color if it hits the sky within N bounces.
+        // If it didn't hit anything, then it hit the sky, which is the only
+        // other light source.
         const auto hits = scene_.get_hits(ray);
         if (hits.empty()) {
-            return attenuation * sky_color(ray);
+            return attenuation * sky_color(ray, scene_.sky_brightness);
         }
 
         hit = hits.front();
@@ -128,7 +131,8 @@ void Camera::capture(Image& image) {
                 const float v = (y + 0.5f + offset(generator_)) / image.height;
                 const Ray ray = get_ray(u, v);
                 const auto hits = scene_.get_hits(ray);
-                color += hits.empty() ? sky_color(ray) : scatter(ray, hits.front());
+                color += hits.empty() ? sky_color(ray, scene_.sky_brightness)
+                                      : scatter(ray, hits.front());
             }
             image.set_pixel(x, y, color / static_cast<float>(samples_));
         }

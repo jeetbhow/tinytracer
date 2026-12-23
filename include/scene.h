@@ -6,8 +6,11 @@
 
 class Scene {
 public:
+    float sky_brightness;
+
+    explicit Scene(float sky_brightness = 1.0f);
+
     void add(const Sphere& sphere);
-    // Returns hits in ascending order of t.
     std::vector<HitRecord> get_hits(const Ray& ray) const;
 
 private:
