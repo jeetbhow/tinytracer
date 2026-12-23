@@ -20,7 +20,8 @@ public:
 
     // u and v range from zero to one, starting at the top-left corner.
     Ray get_ray(float u, float v) const;
-    Vec3 scatter(Ray ray, int max_bounces = 10);
+    // Follows a ray onward from its first hit, scattering at most max_bounces times.
+    Vec3 scatter(Ray ray, HitRecord hit, int max_bounces = 10);
     void capture(Image& image);
 
 private:

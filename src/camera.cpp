@@ -77,21 +77,9 @@ Vec3 Camera::glass_direction(const Vec3& direction, const Vec3& normal, bool ent
     return *refracted;
 }
 
-Vec3 Camera::scatter(Ray ray, int max_bounces) {
+Vec3 Camera::scatter(Ray ray, HitRecord hit, int max_bounces) {
     Vec3 attenuation(1.0f, 1.0f, 1.0f);
-
-    while (true) {
-        const auto hits = scene_.get_hits(ray);
-        
-        if (hits.empty()) {
-            return attenuation * sky_color(ray);
-        }
-
-        if (max_bounces <= 0) {
-            return Vec3();
-        }
-
-        const HitRecord& hit = hits.front();
+    for (int bounce = 0; bounce < max_bounces; ++bounce) {
         const bool entering = ray.direction.dot(hit.normal) <= 0.0f;
         const Vec3 normal = entering ? hit.normal : -hit.normal;
        
@@ -116,13 +104,22 @@ Vec3 Camera::scatter(Ray ray, int max_bounces) {
 
         ray = Ray(hit.point, direction);
         attenuation *= tint;
-        --max_bounces;
+
+        // The light source in this case is the sky, so we only return an
+        // attenuated color if it hits the sky within N bounces.
+        const auto hits = scene_.get_hits(ray);
+        if (hits.empty()) {
+            return attenuation * sky_color(ray);
+        }
+
+        hit = hits.front();
     }
+
+    return Vec3{};
 }
 
 void Camera::capture(Image& image) {
     std::uniform_real_distribution<float> offset(-0.5f, 0.5f);
-    
     for (int y = 0; y < image.height; ++y) {
         for (int x = 0; x < image.width; ++x) {
             Vec3 color;
@@ -130,7 +127,8 @@ void Camera::capture(Image& image) {
                 const float u = (x + 0.5f + offset(generator_)) / image.width;
                 const float v = (y + 0.5f + offset(generator_)) / image.height;
                 const Ray ray = get_ray(u, v);
-                color += scatter(ray);
+                const auto hits = scene_.get_hits(ray);
+                color += hits.empty() ? sky_color(ray) : scatter(ray, hits.front());
             }
             image.set_pixel(x, y, color / static_cast<float>(samples_));
         }
