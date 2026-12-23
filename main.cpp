@@ -5,12 +5,29 @@
 #include "scene.h"
 #include "sphere.h"
 
+Camera cornell_box();
+Camera outdoor();
+Sphere ball_on_ground(const Sphere& ground, float x, float z, float radius, Material material, Vec3 albedo);
+
 int main() {
     const float aspect_ratio = 16.0f / 9.0f;
     const int height = 640;
     const int width = height * aspect_ratio;
     Image image(width, height);
 
+    Camera camera = outdoor();
+    camera.capture(image);
+
+    if (!image.write_ppm("render.ppm")) {
+        std::cerr << "Failed to write render.ppm\n";
+        return 1;
+    }
+
+    std::cout << "Wrote render.ppm\n";
+    return 0;
+}
+
+Camera cornell_box() {
     const float no_sky = 0.0f;
     Scene scene(no_sky);
     const Vec3 white(0.73f, 0.73f, 0.73f);
@@ -48,14 +65,38 @@ int main() {
     const float fov = 53.13f;
     const unsigned short samples = 32;
     const unsigned char max_bounces = 10;
-    Camera camera(scene, Vec3{}, Vec3{0, 0, -3}, fov, samples, max_bounces);
-    camera.capture(image);
+    return Camera(scene, Vec3{}, Vec3{0, 0, -3}, fov, samples, max_bounces);
+}
 
-    if (!image.write_ppm("render.ppm")) {
-        std::cerr << "Failed to write render.ppm\n";
-        return 1;
-    }
+Camera outdoor() {
+    const float daylight = 1.0f;
+    Scene scene(daylight);
+    const Vec3 grass(0.3f, 0.5f, 0.15f);
+    const Vec3 red(0.7f, 0.1f, 0.08f);
+    const Vec3 blue(0.1f, 0.2f, 0.6f);
+    const Vec3 yellow(0.85f, 0.6f, 0.1f);
+    const Vec3 silver(0.8f, 0.8f, 0.85f);
+    const Vec3 clear(1.0f, 1.0f, 1.0f);
 
-    std::cout << "Wrote render.ppm\n";
-    return 0;
+    const float ground_radius = 100.0f;
+    const Sphere ground(Vec3(0.0f, -ground_radius, 0.0f), ground_radius, Material::Diffuse, grass);
+
+    scene.add(ground);
+    scene.add(ball_on_ground(ground, 0.0f, 0.0f, 1.0f, Material::Metal, silver));
+    scene.add(ball_on_ground(ground, -2.2f, 0.6f, 0.8f, Material::Diffuse, red));
+    scene.add(ball_on_ground(ground, 2.0f, -1.2f, 0.9f, Material::Diffuse, blue));
+    scene.add(ball_on_ground(ground, 1.4f, 1.3f, 0.5f, Material::Glass, clear));
+    scene.add(ball_on_ground(ground, -0.4f, 1.8f, 0.35f, Material::Diffuse, yellow));
+
+    const Vec3 position(4.0f, 3.5f, 6.0f);
+    const Vec3 look_at(0.0f, 0.7f, 0.0f);
+    const float fov = 60.0f;
+    const unsigned short samples = 32;
+    const unsigned char max_bounces = 10;
+    return Camera(scene, position, look_at, fov, samples, max_bounces);
+}
+
+Sphere ball_on_ground(const Sphere& ground, float x, float z, float radius, Material material, Vec3 albedo) {
+    const Vec3 up = Vec3::normalize(Vec3(x, ground.radius, z));
+    return Sphere(ground.center + (ground.radius + radius) * up, radius, material, albedo);
 }
