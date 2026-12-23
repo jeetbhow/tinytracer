@@ -5,6 +5,8 @@
 #include <optional>
 #include <utility>
 
+#include "scene.h"
+
 namespace {
     constexpr float glass_index = 1.5f;
 
@@ -15,7 +17,6 @@ namespace {
 }
 
 Camera::Camera(
-    Scene scene,
     Vec3 position,
     Vec3 look_at,
     float fov,
@@ -27,10 +28,9 @@ Camera::Camera(
     fov(fov),
     samples(samples),
     max_bounces(max_bounces),
-    scene_(std::move(scene)),
     rng_(std::move(rng)) {}
 
-void Camera::capture(Image& image) {
+void Camera::capture(const Scene& scene, Image& image) {
     init_viewport(static_cast<float>(image.width) / image.height);
 
     std::uniform_real_distribution<float> offset(-0.5f, 0.5f);
@@ -40,7 +40,7 @@ void Camera::capture(Image& image) {
             for (int sample = 0; sample < samples; ++sample) {
                 const float u = (x + 0.5f + offset(rng_)) / image.width;
                 const float v = (y + 0.5f + offset(rng_)) / image.height;
-                color += trace(get_ray(u, v));
+                color += trace(scene, get_ray(u, v));
             }
             image.set_pixel(x, y, color / static_cast<float>(samples));
         }
@@ -63,12 +63,12 @@ Ray Camera::get_ray(float u, float v) const {
     return Ray(position, Vec3::normalize(direction));
 }
 
-Vec3 Camera::trace(Ray ray) {
+Vec3 Camera::trace(const Scene& scene, Ray ray) {
     Vec3 attenuation(1.0f, 1.0f, 1.0f);
     for (int bounce = 0; bounce <= max_bounces; ++bounce) {
-        const std::optional<HitRecord> hit = scene_.closest_hit(ray);
+        const std::optional<HitRecord> hit = scene.closest_hit(ray);
         if (!hit) {
-            return attenuation * sky_color(ray, scene_.sky_brightness);
+            return attenuation * sky_color(ray, scene.sky_brightness);
         }
         if (hit->object->material.type == Material::Type::Emissive) {
             return attenuation * hit->object->albedo;

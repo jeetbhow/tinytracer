@@ -4,7 +4,9 @@
 
 #include "image.h"
 #include "ray.h"
-#include "scene.h"
+
+class Scene;
+struct HitRecord;
 
 class Camera {
 public:
@@ -14,8 +16,7 @@ public:
     unsigned short samples;
     unsigned char max_bounces;
 
-    Camera(
-        Scene scene = Scene{},
+    explicit Camera(
         Vec3 position = Vec3{},
         Vec3 look_at = Vec3{0, 0, -3},
         float fov = 90.0f,
@@ -24,7 +25,7 @@ public:
         std::mt19937 rng = std::mt19937(std::random_device{}())
     );
 
-    void capture(Image& image);
+    void capture(const Scene& scene, Image& image);
 
 private:
     static constexpr float FOCAL_LENGTH = 1.0f;
@@ -32,7 +33,7 @@ private:
 
     void init_viewport(float aspect_ratio);
     Ray get_ray(float u, float v) const;
-    Vec3 trace(Ray ray);
+    Vec3 trace(const Scene& scene, Ray ray);
     Ray scatter(const Ray& ray, const HitRecord& hit, Vec3& attenuation);
     Vec3 glass_direction(Vec3 direction, Vec3 normal, bool entering);
 
@@ -40,6 +41,5 @@ private:
     Vec3 right_;
     Vec3 down_;
     Vec3 top_left_;
-    Scene scene_;
     std::mt19937 rng_;
 };

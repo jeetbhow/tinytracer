@@ -3,10 +3,15 @@
 #include <limits>
 #include <utility>
 
-Scene::Scene(float sky_brightness) : sky_brightness(sky_brightness) {}
+Scene::Scene(Camera camera, float sky_brightness)
+    : camera(std::move(camera)), sky_brightness(sky_brightness) {}
 
 void Scene::add(Object object) {
     objs_.push_back(std::move(object));
+}
+
+void Scene::render(Image& image) {
+    camera.capture(*this, image);
 }
 
 std::optional<HitRecord> Scene::closest_hit(const Ray& ray) const {

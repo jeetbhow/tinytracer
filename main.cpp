@@ -7,8 +7,8 @@
 #include "scene.h"
 #include "sphere.h"
 
-Camera cornell_box();
-Camera outdoor();
+Scene cornell_box();
+Scene outdoor();
 Object sphere_object(Vec3 center, float radius, Material material, Vec3 albedo);
 Object ball_on_ground(const Sphere& ground, float x, float z, float radius, Material material, Vec3 albedo);
 
@@ -18,8 +18,8 @@ int main() {
     const int width = height * aspect_ratio;
     Image image(width, height);
 
-    Camera camera = outdoor();
-    camera.capture(image);
+    Scene scene = outdoor();
+    scene.render(image);
 
     if (!image.write_ppm("render.ppm")) {
         std::cerr << "Failed to write render.ppm\n";
@@ -30,14 +30,20 @@ int main() {
     return 0;
 }
 
-Camera cornell_box() {
+Scene cornell_box() {
     const Material diffuse{Material::Type::Diffuse};
     const Material metal{Material::Type::Metal};
     const Material glass{Material::Type::Glass};
     const Material emissive{Material::Type::Emissive};
 
+    const float fov = 53.13f;
+    const unsigned short samples = 32;
+    const unsigned char max_bounces = 10;
+    const Camera camera(Vec3{}, Vec3{0, 0, -3}, fov, samples, max_bounces);
+
     const float no_sky = 0.0f;
-    Scene scene(no_sky);
+    Scene scene(camera, no_sky);
+
     const Vec3 white(0.73f, 0.73f, 0.73f);
     const Vec3 red(0.65f, 0.05f, 0.05f);
     const Vec3 green(0.12f, 0.45f, 0.15f);
@@ -70,19 +76,24 @@ Camera cornell_box() {
     scene.add(std::move(metal_ball));
     scene.add(std::move(glass_ball));
 
-    const float fov = 53.13f;
-    const unsigned short samples = 32;
-    const unsigned char max_bounces = 10;
-    return Camera(std::move(scene), Vec3{}, Vec3{0, 0, -3}, fov, samples, max_bounces);
+    return scene;
 }
 
-Camera outdoor() {
+Scene outdoor() {
     const Material diffuse{Material::Type::Diffuse};
     const Material metal{Material::Type::Metal};
     const Material glass{Material::Type::Glass};
 
+    const Vec3 position(4.0f, 3.5f, 6.0f);
+    const Vec3 look_at(0.0f, 0.7f, 0.0f);
+    const float fov = 60.0f;
+    const unsigned short samples = 32;
+    const unsigned char max_bounces = 10;
+    const Camera camera(position, look_at, fov, samples, max_bounces);
+
     const float daylight = 1.0f;
-    Scene scene(daylight);
+    Scene scene(camera, daylight);
+
     const Vec3 grass(0.3f, 0.5f, 0.15f);
     const Vec3 red(0.7f, 0.1f, 0.08f);
     const Vec3 blue(0.1f, 0.2f, 0.6f);
@@ -100,12 +111,7 @@ Camera outdoor() {
     scene.add(ball_on_ground(ground, 1.4f, 1.3f, 0.5f, glass, clear));
     scene.add(ball_on_ground(ground, -0.4f, 1.8f, 0.35f, diffuse, yellow));
 
-    const Vec3 position(4.0f, 3.5f, 6.0f);
-    const Vec3 look_at(0.0f, 0.7f, 0.0f);
-    const float fov = 60.0f;
-    const unsigned short samples = 32;
-    const unsigned char max_bounces = 10;
-    return Camera(std::move(scene), position, look_at, fov, samples, max_bounces);
+    return scene;
 }
 
 Object sphere_object(Vec3 center, float radius, Material material, Vec3 albedo) {
