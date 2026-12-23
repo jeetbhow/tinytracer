@@ -15,13 +15,13 @@ TEST(Sphere, NearestIntersection) {
     ASSERT_TRUE(near_hit.has_value());
     EXPECT_FLOAT_EQ(near_hit->t, 2);
     EXPECT_EQ(near_hit->point, Vec3(0, 0, -4));
-    EXPECT_EQ(near_hit->normal, Vec3(0, 0, 1));
+    EXPECT_EQ(near_hit->outward_normal, Vec3(0, 0, 1));
 
     const auto far_hit = sphere.hit(ray, 2.5f, 10);
     ASSERT_TRUE(far_hit.has_value());
     EXPECT_FLOAT_EQ(far_hit->t, 3);
     EXPECT_EQ(far_hit->point, Vec3(0, 0, -6));
-    EXPECT_EQ(far_hit->normal, Vec3(0, 0, -1));
+    EXPECT_EQ(far_hit->outward_normal, Vec3(0, 0, -1));
     EXPECT_FALSE(sphere.hit(ray, 0, 1).has_value());
     EXPECT_FALSE(sphere.hit(Ray(Vec3(), Vec3(1, 0, 0)), 0, 10).has_value());
 }
@@ -41,5 +41,5 @@ TEST(Scene, CollectsHitsFromAllSpheres) {
     EXPECT_FLOAT_EQ(hits[0].t, 2);
     EXPECT_FLOAT_EQ(hits[1].t, 5);
     EXPECT_EQ(hits[1].point, Vec3(0, 0, -5));
-    EXPECT_EQ(hits[1].normal, Vec3(0, 0, 1));
+    EXPECT_EQ(hits[1].outward_normal, Vec3(0, 0, 1));
 }

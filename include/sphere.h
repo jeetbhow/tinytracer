@@ -14,7 +14,7 @@ enum class Material {
 struct HitRecord {
     float t = 0.0f;
     Vec3 point;
-    Vec3 normal; // Always unit length, pointing outward.
+    Vec3 outward_normal;
     Material material = Material::Diffuse;
     Vec3 albedo;
 };

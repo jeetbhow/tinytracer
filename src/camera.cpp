@@ -67,8 +67,8 @@ Vec3 Camera::glass_direction(const Vec3& direction, const Vec3& normal, bool ent
 Vec3 Camera::scatter(Ray ray, HitRecord hit, int max_bounces) {
     Vec3 attenuation(1.0f, 1.0f, 1.0f);
     for (int bounce = 0; bounce < max_bounces; ++bounce) {
-        const bool entering = ray.direction.dot(hit.normal) <= 0.0f;
-        const Vec3 normal = entering ? hit.normal : -hit.normal;
+        const bool entering = ray.direction.dot(hit.outward_normal) <= 0.0f;
+        const Vec3 normal = entering ? hit.outward_normal : -hit.outward_normal;
        
         Vec3 direction;
         Vec3 tint = hit.albedo;
