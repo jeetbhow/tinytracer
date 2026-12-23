@@ -93,7 +93,7 @@ Ray Camera::scatter(const Ray& ray, const HitRecord& hit, Vec3& attenuation) {
             break;
         }
     }
-
+    
     attenuation *= tint;
     return Ray(hit.point, direction);
 }
@@ -105,14 +105,11 @@ Vec3 Camera::trace(Ray ray, int max_bounces) {
         if (!hit) {
             return attenuation * sky_color(ray, scene_.sky_brightness);
         }
-
         if (hit->material == Material::Emissive) {
             return attenuation * hit->albedo;
         }
-
         ray = scatter(ray, *hit, attenuation);
     }
-
     return Vec3{};
 }
 
