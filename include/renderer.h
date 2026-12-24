@@ -7,12 +7,15 @@
 #include "image.h"
 #include "scene.h"
 
-class Renderer {
-public:
+struct RenderSettings {
     unsigned short samples = 32;
     unsigned char max_bounces = 10;
+};
 
-    Renderer(Camera camera, Scene scene) : camera_(std::move(camera)), scene_(std::move(scene)) {}
+class Renderer {
+public:
+    Renderer(Camera camera, Scene scene, RenderSettings settings = {})
+        : camera_(std::move(camera)), scene_(std::move(scene)), settings_(settings) {}
 
     void render(Image& image);
 
@@ -22,4 +25,5 @@ private:
     std::mt19937 rng_{std::random_device{}()};
     Camera camera_;
     Scene scene_;
+    RenderSettings settings_;
 };

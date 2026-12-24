@@ -65,8 +65,7 @@ Renderer cornell_box() {
     scene.add(std::move(metal_ball));
     scene.add(std::move(glass_ball));
 
-    Renderer renderer(std::move(camera), std::move(scene));
-    return renderer;
+    return Renderer(std::move(camera), std::move(scene));
 }
 
 Renderer outdoor() {
@@ -90,9 +89,8 @@ Renderer outdoor() {
     scene.add(ball_on_ground(ground, 1.4f, 1.3f, 0.5f, std::make_unique<Glass>(Vec3(1.0f, 1.0f, 1.0f))));
     scene.add(ball_on_ground(ground, -0.4f, 1.8f, 0.35f, std::make_unique<Diffuse>(Vec3(0.85f, 0.6f, 0.1f))));
 
-    Renderer renderer(std::move(camera), std::move(scene));
-    renderer.samples = 128;
-    return renderer;
+    const RenderSettings settings{.samples = 128};
+    return Renderer(std::move(camera), std::move(scene), settings);
 }
 
 Object sphere_object(Vec3 position, float radius, std::unique_ptr<const Material> material) {
