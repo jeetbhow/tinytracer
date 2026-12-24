@@ -10,6 +10,10 @@ static int to_channel(float value) {
     return static_cast<int>(gamma_encoded * 255.0f);
 }
 
+float Image::aspect_ratio() {
+    return (float) width / height;
+}
+
 Image::Image(int width, int height)
     : width(width), height(height), pixels_(static_cast<std::size_t>(width) * height) {}
 

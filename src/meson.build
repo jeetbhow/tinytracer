@@ -7,6 +7,7 @@ tinytracer_lib = static_library(
     'scene.cpp',
     'camera.cpp',
     'image.cpp',
+    'renderer.cpp',
     include_directories: inc_dir,
 )
 

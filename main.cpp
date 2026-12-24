@@ -5,10 +5,11 @@
 #include "camera.h"
 #include "image.h"
 #include "object.h"
+#include "renderer.h"
 #include "scene.h"
 
-Scene cornell_box();
-Scene outdoor();
+Renderer cornell_box();
+Renderer outdoor();
 Object sphere_object(Vec3 position, float radius, std::unique_ptr<const Material> material);
 Object ball_on_ground(const Sphere& ground, float x, float z, float radius, std::unique_ptr<const Material> material);
 
@@ -18,8 +19,8 @@ int main() {
     const int width = height * aspect_ratio;
     Image image(width, height);
 
-    Scene scene = outdoor();
-    scene.render(image);
+    Renderer renderer = outdoor();
+    renderer.render(image);
 
     if (!image.write_ppm("render.ppm")) {
         std::cerr << "Failed to write render.ppm\n";
@@ -30,12 +31,11 @@ int main() {
     return 0;
 }
 
-Scene cornell_box() {
+Renderer cornell_box() {
     Camera camera;
     camera.fov = 53.13f;
 
-    const float no_sky = 0.0f;
-    Scene scene(camera, no_sky);
+    Scene scene;
 
     const Vec3 white(0.73f, 0.73f, 0.73f);
 
@@ -64,20 +64,20 @@ Scene cornell_box() {
     scene.add(std::move(metal_ball));
     scene.add(std::move(glass_ball));
 
-    return scene;
+    Renderer renderer(std::move(camera), std::move(scene));
+    renderer.sky_brightness = 0.0f;
+    return renderer;
 }
 
-Scene outdoor() {
+Renderer outdoor() {
     Camera camera;
     camera.position = Vec3(4.0f, 3.5f, 6.0f);
     camera.look_at = Vec3(0.0f, 0.7f, 0.0f);
     camera.fov = 60.0f;
-    camera.samples = 128;
     camera.aperture_radius = 0.15f;
     camera.focus_distance = (camera.look_at - camera.position).length();
 
-    const float daylight = 1.0f;
-    Scene scene(camera, daylight);
+    Scene scene;
 
     const float ground_radius = 100.0f;
     const Sphere ground(Vec3(0.0f, -ground_radius, 0.0f), ground_radius);
@@ -89,7 +89,9 @@ Scene outdoor() {
     scene.add(ball_on_ground(ground, 1.4f, 1.3f, 0.5f, std::make_unique<Glass>(Vec3(1.0f, 1.0f, 1.0f))));
     scene.add(ball_on_ground(ground, -0.4f, 1.8f, 0.35f, std::make_unique<Diffuse>(Vec3(0.85f, 0.6f, 0.1f))));
 
-    return scene;
+    Renderer renderer(std::move(camera), std::move(scene));
+    renderer.samples = 128;
+    return renderer;
 }
 
 Object sphere_object(Vec3 position, float radius, std::unique_ptr<const Material> material) {

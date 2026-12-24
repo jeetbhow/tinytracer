@@ -13,6 +13,7 @@ public:
 
     Image(int width, int height);
 
+    float aspect_ratio();
     void set_pixel(int x, int y, Vec3 color);
     bool write_ppm(const std::filesystem::path& path) const;
 
