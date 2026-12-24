@@ -10,15 +10,8 @@ static int to_channel(float value) {
     return static_cast<int>(gamma_encoded * 255.0f);
 }
 
-float Image::aspect_ratio() {
-    return (float) width / height;
-}
-
-Image::Image(int width, int height)
-    : width(width), height(height), pixels_(static_cast<std::size_t>(width) * height) {}
-
 std::size_t Image::index(int x, int y) const {
-    return static_cast<std::size_t>(y) * width + x;
+    return static_cast<std::size_t>(y) * width_ + x;
 }
 
 void Image::set_pixel(int x, int y, Vec3 color) {
@@ -31,7 +24,7 @@ bool Image::write_ppm(const std::filesystem::path& path) const {
         return false;
     }
 
-    out << "P3\n" << width << ' ' << height << "\n255\n";
+    out << "P3\n" << width_ << ' ' << height_ << "\n255\n";
     for (const Vec3& color : pixels_) {
         out << to_channel(color.x) << ' '
             << to_channel(color.y) << ' '

@@ -14,13 +14,8 @@ Object sphere_object(Vec3 position, float radius, std::unique_ptr<const Material
 Object ball_on_ground(const Sphere& ground, float x, float z, float radius, std::unique_ptr<const Material> material);
 
 int main() {
-    const float aspect_ratio = 16.0f / 9.0f;
-    const int height = 640;
-    const int width = height * aspect_ratio;
-    Image image(width, height);
-
-    Renderer renderer = outdoor();
-    renderer.render(image);
+    Renderer renderer = cornell_box();
+    const Image image = renderer.render();
 
     if (!image.write_ppm("render.ppm")) {
         std::cerr << "Failed to write render.ppm\n";
@@ -65,7 +60,8 @@ Renderer cornell_box() {
     scene.add(std::move(metal_ball));
     scene.add(std::move(glass_ball));
 
-    return Renderer(std::move(camera), std::move(scene));
+    const RenderSettings settings{.samples = 512};
+    return Renderer(std::move(camera), std::move(scene), settings);
 }
 
 Renderer outdoor() {
