@@ -35,7 +35,8 @@ Renderer cornell_box() {
     Camera camera;
     camera.fov = 53.13f;
 
-    Scene scene;
+    const float no_sky = 0.0f;
+    Scene scene(no_sky);
 
     const Vec3 white(0.73f, 0.73f, 0.73f);
 
@@ -65,7 +66,6 @@ Renderer cornell_box() {
     scene.add(std::move(glass_ball));
 
     Renderer renderer(std::move(camera), std::move(scene));
-    renderer.sky_brightness = 0.0f;
     return renderer;
 }
 
@@ -77,7 +77,8 @@ Renderer outdoor() {
     camera.aperture_radius = 0.15f;
     camera.focus_distance = (camera.look_at - camera.position).length();
 
-    Scene scene;
+    const float daylight = 1.0f;
+    Scene scene(daylight);
 
     const float ground_radius = 100.0f;
     const Sphere ground(Vec3(0.0f, -ground_radius, 0.0f), ground_radius);
