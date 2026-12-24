@@ -55,5 +55,5 @@ public:
 class Object {
 public:
     std::unique_ptr<Geometry> geometry;
-    std::shared_ptr<const Material> material;
+    std::unique_ptr<const Material> material;
 };

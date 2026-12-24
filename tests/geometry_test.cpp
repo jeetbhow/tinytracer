@@ -43,15 +43,15 @@ TEST(Sphere, NearestIntersection) {
 }
 
 TEST(Scene, ReturnsClosestHit) {
-    const std::shared_ptr<const Material> gray = std::make_shared<Diffuse>(Vec3(0.5f, 0.5f, 0.5f));
+    const Vec3 gray(0.5f, 0.5f, 0.5f);
     Scene scene;
     const Ray ray(Vec3(), Vec3(0, 0, -1));
     EXPECT_FALSE(scene.closest_hit(ray).has_value());
 
-    scene.add(Object{std::make_unique<Sphere>(Vec3(0, 0, -6), 1), gray});
-    scene.add(Object{std::make_unique<Sphere>(Vec3(3, 0, -3), 1), gray});
-    scene.add(Object{std::make_unique<Sphere>(Vec3(0, 0, -3), 1), gray});
-    scene.add(Object{std::make_unique<Sphere>(Vec3(0, 0, 3), 1), gray});
+    scene.add(Object{std::make_unique<Sphere>(Vec3(0, 0, -6), 1), std::make_unique<Diffuse>(gray)});
+    scene.add(Object{std::make_unique<Sphere>(Vec3(3, 0, -3), 1), std::make_unique<Diffuse>(gray)});
+    scene.add(Object{std::make_unique<Sphere>(Vec3(0, 0, -3), 1), std::make_unique<Diffuse>(gray)});
+    scene.add(Object{std::make_unique<Sphere>(Vec3(0, 0, 3), 1), std::make_unique<Diffuse>(gray)});
 
     const std::optional<HitRecord> hit = scene.closest_hit(ray);
     ASSERT_TRUE(hit.has_value());

@@ -9,8 +9,8 @@
 
 Scene cornell_box();
 Scene outdoor();
-Object sphere_object(Vec3 position, float radius, std::shared_ptr<const Material> material);
-Object ball_on_ground(const Sphere& ground, float x, float z, float radius, std::shared_ptr<const Material> material);
+Object sphere_object(Vec3 position, float radius, std::unique_ptr<const Material> material);
+Object ball_on_ground(const Sphere& ground, float x, float z, float radius, std::unique_ptr<const Material> material);
 
 int main() {
     const float aspect_ratio = 16.0f / 9.0f;
@@ -37,12 +37,7 @@ Scene cornell_box() {
     const float no_sky = 0.0f;
     Scene scene(camera, no_sky);
 
-    const std::shared_ptr<const Material> white = std::make_shared<Diffuse>(Vec3(0.73f, 0.73f, 0.73f));
-    const std::shared_ptr<const Material> red = std::make_shared<Diffuse>(Vec3(0.65f, 0.05f, 0.05f));
-    const std::shared_ptr<const Material> green = std::make_shared<Diffuse>(Vec3(0.12f, 0.45f, 0.15f));
-    const std::shared_ptr<const Material> silver = std::make_shared<Metal>(Vec3(0.8f, 0.8f, 0.85f));
-    const std::shared_ptr<const Material> clear = std::make_shared<Glass>(Vec3(1.0f, 1.0f, 1.0f));
-    const std::shared_ptr<const Material> warm_light = std::make_shared<Emissive>(Vec3(12.0f, 10.0f, 7.0f));
+    const Vec3 white(0.73f, 0.73f, 0.73f);
 
     const float room_half_width = 1.4f;
     const float room_half_height = 1.0f;
@@ -51,14 +46,14 @@ Scene cornell_box() {
     const float side_offset = room_half_width + wall_radius;
     const float wall_offset = room_half_height + wall_radius;
 
-    Object left_wall = sphere_object(Vec3(-side_offset, 0.0f, room_z), wall_radius, red);
-    Object right_wall = sphere_object(Vec3(side_offset, 0.0f, room_z), wall_radius, green);
-    Object floor = sphere_object(Vec3(0.0f, -wall_offset, room_z), wall_radius, white);
-    Object ceiling = sphere_object(Vec3(0.0f, wall_offset, room_z), wall_radius, white);
-    Object back_wall = sphere_object(Vec3(0.0f, 0.0f, room_z - wall_offset), wall_radius, white);
-    Object light = sphere_object(Vec3(0.0f, 0.6f, room_z), 0.25f, warm_light);
-    Object metal_ball = sphere_object(Vec3(-0.45f, -0.6f, -3.4f), 0.4f, silver);
-    Object glass_ball = sphere_object(Vec3(0.45f, -0.65f, -2.7f), 0.35f, clear);
+    Object left_wall = sphere_object(Vec3(-side_offset, 0.0f, room_z), wall_radius, std::make_unique<Diffuse>(Vec3(0.65f, 0.05f, 0.05f)));
+    Object right_wall = sphere_object(Vec3(side_offset, 0.0f, room_z), wall_radius, std::make_unique<Diffuse>(Vec3(0.12f, 0.45f, 0.15f)));
+    Object floor = sphere_object(Vec3(0.0f, -wall_offset, room_z), wall_radius, std::make_unique<Diffuse>(white));
+    Object ceiling = sphere_object(Vec3(0.0f, wall_offset, room_z), wall_radius, std::make_unique<Diffuse>(white));
+    Object back_wall = sphere_object(Vec3(0.0f, 0.0f, room_z - wall_offset), wall_radius, std::make_unique<Diffuse>(white));
+    Object light = sphere_object(Vec3(0.0f, 0.6f, room_z), 0.25f, std::make_unique<Emissive>(Vec3(12.0f, 10.0f, 7.0f)));
+    Object metal_ball = sphere_object(Vec3(-0.45f, -0.6f, -3.4f), 0.4f, std::make_unique<Metal>(Vec3(0.8f, 0.8f, 0.85f)));
+    Object glass_ball = sphere_object(Vec3(0.45f, -0.65f, -2.7f), 0.35f, std::make_unique<Glass>(Vec3(1.0f, 1.0f, 1.0f)));
 
     scene.add(std::move(left_wall));
     scene.add(std::move(right_wall));
@@ -84,31 +79,24 @@ Scene outdoor() {
     const float daylight = 1.0f;
     Scene scene(camera, daylight);
 
-    const std::shared_ptr<const Material> grass = std::make_shared<Diffuse>(Vec3(0.3f, 0.5f, 0.15f));
-    const std::shared_ptr<const Material> red = std::make_shared<Diffuse>(Vec3(0.7f, 0.1f, 0.08f));
-    const std::shared_ptr<const Material> blue = std::make_shared<Diffuse>(Vec3(0.1f, 0.2f, 0.6f));
-    const std::shared_ptr<const Material> yellow = std::make_shared<Diffuse>(Vec3(0.85f, 0.6f, 0.1f));
-    const std::shared_ptr<const Material> silver = std::make_shared<Metal>(Vec3(0.8f, 0.8f, 0.85f));
-    const std::shared_ptr<const Material> clear = std::make_shared<Glass>(Vec3(1.0f, 1.0f, 1.0f));
-
     const float ground_radius = 100.0f;
     const Sphere ground(Vec3(0.0f, -ground_radius, 0.0f), ground_radius);
 
-    scene.add(sphere_object(ground.position, ground.radius, grass));
-    scene.add(ball_on_ground(ground, 0.0f, 0.0f, 1.0f, silver));
-    scene.add(ball_on_ground(ground, -2.2f, 0.6f, 0.8f, red));
-    scene.add(ball_on_ground(ground, 2.0f, -1.2f, 0.9f, blue));
-    scene.add(ball_on_ground(ground, 1.4f, 1.3f, 0.5f, clear));
-    scene.add(ball_on_ground(ground, -0.4f, 1.8f, 0.35f, yellow));
+    scene.add(sphere_object(ground.position, ground.radius, std::make_unique<Diffuse>(Vec3(0.3f, 0.5f, 0.15f))));
+    scene.add(ball_on_ground(ground, 0.0f, 0.0f, 1.0f, std::make_unique<Metal>(Vec3(0.8f, 0.8f, 0.85f))));
+    scene.add(ball_on_ground(ground, -2.2f, 0.6f, 0.8f, std::make_unique<Diffuse>(Vec3(0.7f, 0.1f, 0.08f))));
+    scene.add(ball_on_ground(ground, 2.0f, -1.2f, 0.9f, std::make_unique<Diffuse>(Vec3(0.1f, 0.2f, 0.6f))));
+    scene.add(ball_on_ground(ground, 1.4f, 1.3f, 0.5f, std::make_unique<Glass>(Vec3(1.0f, 1.0f, 1.0f))));
+    scene.add(ball_on_ground(ground, -0.4f, 1.8f, 0.35f, std::make_unique<Diffuse>(Vec3(0.85f, 0.6f, 0.1f))));
 
     return scene;
 }
 
-Object sphere_object(Vec3 position, float radius, std::shared_ptr<const Material> material) {
+Object sphere_object(Vec3 position, float radius, std::unique_ptr<const Material> material) {
     return Object{std::make_unique<Sphere>(position, radius), std::move(material)};
 }
 
-Object ball_on_ground(const Sphere& ground, float x, float z, float radius, std::shared_ptr<const Material> material) {
+Object ball_on_ground(const Sphere& ground, float x, float z, float radius, std::unique_ptr<const Material> material) {
     const Vec3 up = Vec3::normalize(Vec3(x, ground.radius, z));
     return sphere_object(ground.position + (ground.radius + radius) * up, radius, std::move(material));
 }
