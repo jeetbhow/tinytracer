@@ -55,6 +55,15 @@ TEST(Vec3, Length) {
     EXPECT_FLOAT_EQ(Vec3().length(), 0.0f);
 }
 
+TEST(Vec3, Distance) {
+    const Vec3 a(1, 2, 3);
+    const Vec3 b(3, -1, 9);
+
+    EXPECT_FLOAT_EQ(Vec3::distance(a, b), 7.0f);
+    EXPECT_FLOAT_EQ(Vec3::distance(b, a), 7.0f);
+    EXPECT_FLOAT_EQ(Vec3::distance(a, a), 0.0f);
+}
+
 TEST(Vec3, Normalization) {
     Vec3 vector(3, 4, 0);
     const Vec3 unit = Vec3::normalize(vector);

@@ -1,4 +1,5 @@
 #include "geometry/circle.h"
+#include "geometry/vec3.h"
 
 #include <cmath>
 #include <numbers>
@@ -17,10 +18,15 @@ Vec3 Circle::random_point(std::mt19937& rng) const {
     return position + distance * (std::cos(theta) * tangent + std::sin(theta) * bitangent);
 }
 
-std::optional<HitRecord> Circle::hit(const Ray&, float, float) const {
-    return std::nullopt;
-}
+std::optional<HitRecord> Circle::hit(const Ray& ray, float t_min, float t_max) const {
+    auto hit = Plane::hit(ray, t_min, t_max);
+    if (!hit) {
+        return std::nullopt;
+    }
 
-Vec3 Circle::normal_at(Vec3) const {
-    return normal;
+    if (Vec3::distance(hit->point, position) <= radius) {
+        return hit;
+    } else {
+        return std::nullopt;
+    }
 }
