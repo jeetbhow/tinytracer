@@ -8,7 +8,7 @@ Vec3 Renderer::trace(Ray ray, std::mt19937& rng) {
     Vec3 attenuation(1.0f, 1.0f, 1.0f);
     
     for (int bounce = 0; bounce <= settings_.max_bounces; ++bounce) {
-        const std::optional<HitRecord> hit = scene_.closest_hit(ray);
+        auto hit = scene_.closest_hit(ray);
         
         if (!hit) {
             return attenuation * scene_.sky_color(ray);
