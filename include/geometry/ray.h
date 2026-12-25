@@ -1,6 +1,6 @@
 #pragma once
 
-#include "vec3.h"
+#include "geometry/vec3.h"
 
 struct Ray {
     Vec3 origin;

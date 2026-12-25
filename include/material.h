@@ -3,7 +3,7 @@
 #include <optional>
 #include <random>
 
-#include "ray.h"
+#include "geometry/ray.h"
 
 struct HitRecord;
 

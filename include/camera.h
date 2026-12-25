@@ -2,8 +2,8 @@
 
 #include <random>
 
-#include "object.h"
-#include "ray.h"
+#include "geometry/circle.h"
+#include "geometry/ray.h"
 
 class Camera {
 public:

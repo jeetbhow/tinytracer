@@ -1,7 +1,7 @@
 #include <cmath>
 #include <gtest/gtest.h>
 #include <optional>
-#include "vec3.h"
+#include "geometry/vec3.h"
 
 TEST(Vec3, Arithmetic) {
     const Vec3 a(2, 4, 8);
@@ -53,6 +53,15 @@ TEST(Vec3, CrossProduct) {
 TEST(Vec3, Length) {
     EXPECT_FLOAT_EQ(Vec3(2, -3, 6).length(), 7.0f);
     EXPECT_FLOAT_EQ(Vec3().length(), 0.0f);
+}
+
+TEST(Vec3, Distance) {
+    const Vec3 a(1, 2, 3);
+    const Vec3 b(3, -1, 9);
+
+    EXPECT_FLOAT_EQ(Vec3::distance(a, b), 7.0f);
+    EXPECT_FLOAT_EQ(Vec3::distance(b, a), 7.0f);
+    EXPECT_FLOAT_EQ(Vec3::distance(a, a), 0.0f);
 }
 
 TEST(Vec3, Normalization) {

@@ -1,4 +1,4 @@
-#include "vec3.h"
+#include "geometry/vec3.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>

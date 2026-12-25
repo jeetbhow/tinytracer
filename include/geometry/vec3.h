@@ -18,6 +18,12 @@ struct Vec3 {
                     lhs.x * rhs.y - lhs.y * rhs.x);
     }
 
+    static float distance(Vec3 from, Vec3 to) {
+        Vec3 offset = to;
+        offset -= from;
+        return offset.length();
+    }
+
     static Vec3 normalize(Vec3 vector) {
         return vector.normalize();
     }
