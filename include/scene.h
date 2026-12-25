@@ -16,5 +16,5 @@ public:
     Vec3 sky_color(const Ray& ray) const;
 
 private:
-    std::vector<Object> objs_;
+    std::vector<Object> objects_;
 };

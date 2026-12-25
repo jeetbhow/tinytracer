@@ -4,14 +4,14 @@
 #include <utility>
 
 void Scene::add(Object object) {
-    objs_.push_back(std::move(object));
+    objects_.push_back(std::move(object));
 }
 
 std::optional<HitRecord> Scene::closest_hit(const Ray& ray) const {
     std::optional<HitRecord> closest;
     float t_max = std::numeric_limits<float>::infinity();
 
-    for (const Object& object : objs_) {
+    for (const Object& object : objects_) {
         if (const std::optional<HitRecord> record = object.geometry->hit(ray, 0.001f, t_max)) {
             closest = record;
             closest->object = &object;

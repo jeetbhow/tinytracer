@@ -5,6 +5,7 @@
 #include <vector>
 
 Vec3 Renderer::trace(Ray ray, std::mt19937& rng) {
+    Vec3 radiance{};
     Vec3 attenuation(1.0f, 1.0f, 1.0f);
     
     for (int bounce = 0; bounce <= settings_.max_bounces; ++bounce) {
