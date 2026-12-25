@@ -11,8 +11,7 @@
  * was within the bounds of the `Circle` before returning a successful result. If this check
  * fails, then the hit is treated as if it had failed.
  */
-class Circle : public Plane {
-public:
+struct Circle : public Plane {
     float radius;
 
     Circle(Vec3 position, float radius, Vec3 normal) : Plane(position, normal), radius(radius) {}
