@@ -3,6 +3,8 @@
 #include <utility>
 
 #include "camera.h"
+#include "geometry/circle.h"
+#include "geometry/sphere.h"
 #include "image.h"
 #include "object.h"
 #include "renderer.h"
@@ -47,7 +49,7 @@ Renderer cornell_box() {
     Object floor = sphere_object(Vec3(0.0f, -wall_offset, room_z), wall_radius, std::make_unique<Diffuse>(white));
     Object ceiling = sphere_object(Vec3(0.0f, wall_offset, room_z), wall_radius, std::make_unique<Diffuse>(white));
     Object back_wall = sphere_object(Vec3(0.0f, 0.0f, room_z - wall_offset), wall_radius, std::make_unique<Diffuse>(white));
-    Object light = sphere_object(Vec3(0.0f, 0.6f, room_z), 0.25f, std::make_unique<Emissive>(Vec3(12.0f, 10.0f, 7.0f)));
+    Object light{std::make_unique<Circle>(Vec3(0.0f, 0.6f, room_z), 0.25f, Vec3(0.0f, -1.0f, 0.0f)), std::make_unique<Emissive>(Vec3(12.0f, 10.0f, 7.0f))};
     Object metal_ball = sphere_object(Vec3(-0.45f, -0.6f, -3.4f), 0.4f, std::make_unique<Metal>(Vec3(0.8f, 0.8f, 0.85f)));
     Object glass_ball = sphere_object(Vec3(0.45f, -0.65f, -2.7f), 0.35f, std::make_unique<Glass>(Vec3(1.0f, 1.0f, 1.0f)));
 

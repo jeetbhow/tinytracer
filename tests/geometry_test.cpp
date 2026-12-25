@@ -2,6 +2,7 @@
 #include <memory>
 #include <optional>
 
+#include "geometry/sphere.h"
 #include "object.h"
 #include "scene.h"
 

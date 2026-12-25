@@ -1,7 +1,7 @@
 #include <cmath>
 #include <gtest/gtest.h>
 #include <optional>
-#include "vec3.h"
+#include "geometry/vec3.h"
 
 TEST(Vec3, Arithmetic) {
     const Vec3 a(2, 4, 8);
