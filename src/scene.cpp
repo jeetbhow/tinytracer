@@ -1,6 +1,5 @@
 #include "scene.h"
 
-#include <limits>
 #include <utility>
 
 void Scene::add(Object object) {
@@ -9,13 +8,12 @@ void Scene::add(Object object) {
 
 std::optional<HitRecord> Scene::closest_hit(const Ray& ray) const {
     std::optional<HitRecord> closest;
-    float t_max = std::numeric_limits<float>::infinity();
 
     for (const Object& object : objects_) {
-        if (const std::optional<HitRecord> record = object.geometry->hit(ray, 0.001f, t_max)) {
-            closest = record;
+        const auto  hit = object.geometry->hit(ray);
+        if (hit && (!closest || hit->t <= closest->t)) {
+            closest = hit;
             closest->object = &object;
-            t_max = record->t;
         }
     }
 

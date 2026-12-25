@@ -160,8 +160,13 @@ public:
 
     explicit Geometry(Vec3 position) : position(position) {}
     virtual ~Geometry() = default;
-    virtual std::optional<HitRecord> hit(const Ray& ray, float t_min, float t_max) const = 0;
+    // Returns the nearest hit in front of the ray, ignoring any closer than `MIN_HIT_T`.
+    virtual std::optional<HitRecord> hit(const Ray& ray) const = 0;
     virtual Vec3 normal_at(Vec3 point) const = 0;
+
+protected:
+    // Keeps a scattered ray from hitting the surface it just left.
+    static constexpr float MIN_HIT_T = 0.001f;
 };
 
 struct Plane : public Geometry {
@@ -170,7 +175,7 @@ struct Plane : public Geometry {
     // Note: It's assumed that a unit vector is passed into the constructor.
     Plane(Vec3 position, Vec3 normal) : Geometry(position), normal(normal) {}
 
-    std::optional<HitRecord> hit(const Ray& ray, float t_min, float t_max) const override;
+    std::optional<HitRecord> hit(const Ray& ray) const override;
     Vec3 normal_at(Vec3 point) const override;
 };
 
@@ -187,7 +192,7 @@ struct Circle : public Plane {
 
     Vec3 random_point(std::mt19937& rng) const;
 
-    std::optional<HitRecord> hit(const Ray& ray, float t_min, float t_max) const override;
+    std::optional<HitRecord> hit(const Ray& ray) const override;
 };
 
 class Sphere : public Geometry {
@@ -196,6 +201,6 @@ public:
 
     Sphere(Vec3 position, float radius) : Geometry(position), radius(radius) {}
 
-    std::optional<HitRecord> hit(const Ray& ray, float t_min, float t_max) const override;
+    std::optional<HitRecord> hit(const Ray& ray) const override;
     Vec3 normal_at(Vec3 point) const override;
 };

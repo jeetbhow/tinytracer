@@ -55,7 +55,7 @@ Vec3 HitRecord::facing_normal(const Ray& ray) const {
     return ray.is_entering(outward_normal) ? outward_normal : -outward_normal;
 }
 
-std::optional<HitRecord> Plane::hit(const Ray &ray, float t_min, float t_max) const {
+std::optional<HitRecord> Plane::hit(const Ray &ray) const {
     Vec3 oc = ray.origin - position;
     float numerator = oc.dot(normal);
     float denominator = normal.dot(ray.direction);
@@ -66,7 +66,7 @@ std::optional<HitRecord> Plane::hit(const Ray &ray, float t_min, float t_max) co
 
     float t = -(numerator / denominator);
     
-    if (t >= t_min && t <= t_max) {
+    if (t >= MIN_HIT_T) {
         return HitRecord{ t, ray.at(t), normal  };
     }
 
@@ -92,8 +92,8 @@ Vec3 Circle::random_point(std::mt19937& rng) const {
     return position + distance * (std::cos(theta) * tangent + std::sin(theta) * bitangent);
 }
 
-std::optional<HitRecord> Circle::hit(const Ray& ray, float t_min, float t_max) const {
-    auto hit = Plane::hit(ray, t_min, t_max);
+std::optional<HitRecord> Circle::hit(const Ray& ray) const {
+    auto hit = Plane::hit(ray);
     if (!hit) {
         return std::nullopt;
     }
@@ -105,7 +105,7 @@ std::optional<HitRecord> Circle::hit(const Ray& ray, float t_min, float t_max) c
     }
 }
 
-std::optional<HitRecord> Sphere::hit(const Ray& ray, float t_min, float t_max) const {
+std::optional<HitRecord> Sphere::hit(const Ray& ray) const {
     const Vec3 offset = ray.origin - position;
     const float a = ray.direction.dot(ray.direction);
     const float half_b = offset.dot(ray.direction);
@@ -119,9 +119,9 @@ std::optional<HitRecord> Sphere::hit(const Ray& ray, float t_min, float t_max) c
     const float root = std::sqrt(discriminant);
     float candidate = (-half_b - root) / a;
     
-    if (candidate < t_min || candidate > t_max) {
+    if (candidate < MIN_HIT_T) {
         candidate = (-half_b + root) / a;
-        if (candidate < t_min || candidate > t_max) {
+        if (candidate < MIN_HIT_T) {
             return std::nullopt;
         }
     }

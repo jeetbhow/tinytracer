@@ -1,5 +1,4 @@
 #include <gtest/gtest.h>
-#include <limits>
 #include <memory>
 #include <optional>
 
@@ -29,42 +28,42 @@ TEST(HitRecord, FacingNormalOpposesRay) {
 TEST(Sphere, NearestIntersection) {
     const Sphere sphere(Vec3(0, 0, -5), 1);
     const Ray ray(Vec3(), Vec3(0, 0, -2));
-    const std::optional<HitRecord> near_hit = sphere.hit(ray, 0, 10);
+    const std::optional<HitRecord> near_hit = sphere.hit(ray);
     ASSERT_TRUE(near_hit.has_value());
     EXPECT_FLOAT_EQ(near_hit->t, 2);
     EXPECT_EQ(near_hit->point, Vec3(0, 0, -4));
     EXPECT_EQ(near_hit->outward_normal, Vec3(0, 0, 1));
 
-    const std::optional<HitRecord> far_hit = sphere.hit(ray, 2.5f, 10);
+    const std::optional<HitRecord> far_hit = sphere.hit(Ray(Vec3(0, 0, -5), Vec3(0, 0, -2)));
     ASSERT_TRUE(far_hit.has_value());
-    EXPECT_FLOAT_EQ(far_hit->t, 3);
+    EXPECT_FLOAT_EQ(far_hit->t, 0.5f);
     EXPECT_EQ(far_hit->point, Vec3(0, 0, -6));
     EXPECT_EQ(far_hit->outward_normal, Vec3(0, 0, -1));
-    EXPECT_FALSE(sphere.hit(ray, 0, 1).has_value());
-    EXPECT_FALSE(sphere.hit(Ray(Vec3(), Vec3(1, 0, 0)), 0, 10).has_value());
+    EXPECT_FALSE(sphere.hit(Ray(Vec3(), Vec3(0, 0, 1))).has_value());
+    EXPECT_FALSE(sphere.hit(Ray(Vec3(), Vec3(1, 0, 0))).has_value());
 }
 
 TEST(Plane, Intersection) {
     const Plane plane(Vec3(0, 0, -5), Vec3(0, 0, 1));
     const Ray ray(Vec3(), Vec3(0, 0, -1));
-    const std::optional<HitRecord> hit = plane.hit(ray, 0, 10);
+    const std::optional<HitRecord> hit = plane.hit(ray);
     ASSERT_TRUE(hit.has_value());
     EXPECT_FLOAT_EQ(hit->t, 5);
     EXPECT_EQ(hit->point, Vec3(0, 0, -5));
     EXPECT_EQ(hit->outward_normal, Vec3(0, 0, 1));
-    EXPECT_FALSE(plane.hit(ray, 0, 4).has_value());
-    EXPECT_FALSE(plane.hit(Ray(Vec3(0, 0, -10), Vec3(1, 0, 0)), 0, std::numeric_limits<float>::infinity()).has_value());
+    EXPECT_FALSE(plane.hit(Ray(Vec3(), Vec3(0, 0, 1))).has_value());
+    EXPECT_FALSE(plane.hit(Ray(Vec3(0, 0, -10), Vec3(1, 0, 0))).has_value());
 }
 
 TEST(Circle, Intersection) {
     const Circle circle(Vec3(0, 0, -5), 1, Vec3(0, 0, 1));
-    const std::optional<HitRecord> hit = circle.hit(Ray(Vec3(0.5f, 0, 0), Vec3(0, 0, -1)), 0, 10);
+    const std::optional<HitRecord> hit = circle.hit(Ray(Vec3(0.5f, 0, 0), Vec3(0, 0, -1)));
     ASSERT_TRUE(hit.has_value());
     EXPECT_FLOAT_EQ(hit->t, 5);
     EXPECT_EQ(hit->point, Vec3(0.5f, 0, -5));
     EXPECT_EQ(hit->outward_normal, Vec3(0, 0, 1));
-    EXPECT_FALSE(circle.hit(Ray(Vec3(2, 0, 0), Vec3(0, 0, -1)), 0, 10).has_value());
-    EXPECT_FALSE(circle.hit(Ray(Vec3(), Vec3(1, 0, 0)), 0, std::numeric_limits<float>::infinity()).has_value());
+    EXPECT_FALSE(circle.hit(Ray(Vec3(2, 0, 0), Vec3(0, 0, -1))).has_value());
+    EXPECT_FALSE(circle.hit(Ray(Vec3(), Vec3(1, 0, 0))).has_value());
 }
 
 TEST(Scene, ReturnsClosestHit) {
