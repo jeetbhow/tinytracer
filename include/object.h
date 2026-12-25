@@ -2,7 +2,7 @@
 
 #include <memory>
 
-#include "geometry/geometry.h"
+#include "geometry.h"
 #include "material.h"
 
 class Object {

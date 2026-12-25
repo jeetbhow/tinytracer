@@ -3,9 +3,7 @@
 #include <optional>
 #include <random>
 
-#include "geometry/ray.h"
-
-struct HitRecord;
+#include "geometry.h"
 
 struct ScatterInput {
     const Ray& ray;

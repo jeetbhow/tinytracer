@@ -1,12 +1,7 @@
 tinytracer_lib = static_library(
     'tinytracer_lib',
-    'geometry/vec3.cpp',
-    'geometry/ray.cpp',
+    'geometry.cpp',
     'material.cpp',
-    'geometry/hit_record.cpp',
-    'geometry/sphere.cpp',
-    'geometry/circle.cpp',
-    'geometry/plane.cpp',
     'scene.cpp',
     'camera.cpp',
     'image.cpp',

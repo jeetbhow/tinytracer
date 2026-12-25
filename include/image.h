@@ -4,7 +4,7 @@
 #include <filesystem>
 #include <vector>
 
-#include "geometry/vec3.h"
+#include "geometry.h"
 
 class Image {
 public:

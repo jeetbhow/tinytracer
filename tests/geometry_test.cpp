@@ -3,9 +3,7 @@
 #include <memory>
 #include <optional>
 
-#include "geometry/circle.h"
-#include "geometry/plane.h"
-#include "geometry/sphere.h"
+#include "geometry.h"
 #include "object.h"
 #include "scene.h"
 

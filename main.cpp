@@ -3,8 +3,7 @@
 #include <utility>
 
 #include "camera.h"
-#include "geometry/circle.h"
-#include "geometry/sphere.h"
+#include "geometry.h"
 #include "image.h"
 #include "object.h"
 #include "renderer.h"
