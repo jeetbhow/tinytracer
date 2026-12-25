@@ -44,14 +44,45 @@ Renderer cornell_box() {
     const float side_offset = room_half_width + wall_radius;
     const float wall_offset = room_half_height + wall_radius;
 
-    Object left_wall = sphere_object(Vec3(-side_offset, 0.0f, room_z), wall_radius, std::make_unique<Diffuse>(Vec3(0.65f, 0.05f, 0.05f)));
-    Object right_wall = sphere_object(Vec3(side_offset, 0.0f, room_z), wall_radius, std::make_unique<Diffuse>(Vec3(0.12f, 0.45f, 0.15f)));
-    Object floor = sphere_object(Vec3(0.0f, -wall_offset, room_z), wall_radius, std::make_unique<Diffuse>(white));
-    Object ceiling = sphere_object(Vec3(0.0f, wall_offset, room_z), wall_radius, std::make_unique<Diffuse>(white));
-    Object back_wall = sphere_object(Vec3(0.0f, 0.0f, room_z - wall_offset), wall_radius, std::make_unique<Diffuse>(white));
-    Object light{std::make_unique<Circle>(Vec3(0.0f, 0.6f, room_z), 0.25f, Vec3(0.0f, -1.0f, 0.0f)), std::make_unique<Emissive>(Vec3(12.0f, 10.0f, 7.0f))};
-    Object metal_ball = sphere_object(Vec3(-0.45f, -0.6f, -3.4f), 0.4f, std::make_unique<Metal>(Vec3(0.8f, 0.8f, 0.85f)));
-    Object glass_ball = sphere_object(Vec3(0.45f, -0.65f, -2.7f), 0.35f, std::make_unique<Glass>(Vec3(1.0f, 1.0f, 1.0f)));
+    Object left_wall = sphere_object(
+        Vec3(-side_offset, 0.0f, room_z),
+        wall_radius,
+        std::make_unique<Diffuse>(Vec3(0.65f, 0.05f, 0.05f))
+    );
+    Object right_wall = sphere_object(
+        Vec3(side_offset, 0.0f, room_z),
+        wall_radius,
+        std::make_unique<Diffuse>(Vec3(0.12f, 0.45f, 0.15f))
+    );
+    Object floor = sphere_object(
+        Vec3(0.0f, -wall_offset, room_z),
+        wall_radius,
+        std::make_unique<Diffuse>(white)
+    );
+    Object ceiling = sphere_object(
+        Vec3(0.0f, wall_offset, room_z),
+        wall_radius,
+        std::make_unique<Diffuse>(white)
+    );
+    Object back_wall = sphere_object(
+        Vec3(0.0f, 0.0f, room_z - wall_offset),
+        wall_radius,
+        std::make_unique<Diffuse>(white)
+    );
+    Object light{
+        std::make_unique<Circle>(Vec3(0.0f, room_half_height - 0.01f, room_z), 0.25f, Vec3(0.0f, -1.0f, 0.0f)),
+        std::make_unique<Emissive>(Vec3(12.0f, 10.0f, 7.0f))
+    };
+    Object metal_ball = sphere_object(
+        Vec3(-0.45f, -0.6f, -3.4f),
+        0.4f,
+        std::make_unique<Metal>(Vec3(0.8f, 0.8f, 0.85f))
+    );
+    Object glass_ball = sphere_object(
+        Vec3(0.45f, -0.65f, -2.7f),
+        0.35f,
+        std::make_unique<Glass>(Vec3(1.0f, 1.0f, 1.0f))
+    );
 
     scene.add(std::move(left_wall));
     scene.add(std::move(right_wall));
@@ -80,12 +111,46 @@ Renderer outdoor() {
     const float ground_radius = 100.0f;
     const Sphere ground(Vec3(0.0f, -ground_radius, 0.0f), ground_radius);
 
-    scene.add(sphere_object(ground.position, ground.radius, std::make_unique<Diffuse>(Vec3(0.3f, 0.5f, 0.15f))));
-    scene.add(ball_on_ground(ground, 0.0f, 0.0f, 1.0f, std::make_unique<Metal>(Vec3(0.8f, 0.8f, 0.85f))));
-    scene.add(ball_on_ground(ground, -2.2f, 0.6f, 0.8f, std::make_unique<Diffuse>(Vec3(0.7f, 0.1f, 0.08f))));
-    scene.add(ball_on_ground(ground, 2.0f, -1.2f, 0.9f, std::make_unique<Diffuse>(Vec3(0.1f, 0.2f, 0.6f))));
-    scene.add(ball_on_ground(ground, 1.4f, 1.3f, 0.5f, std::make_unique<Glass>(Vec3(1.0f, 1.0f, 1.0f))));
-    scene.add(ball_on_ground(ground, -0.4f, 1.8f, 0.35f, std::make_unique<Diffuse>(Vec3(0.85f, 0.6f, 0.1f))));
+    scene.add(sphere_object(
+        ground.position,
+        ground.radius,
+        std::make_unique<Diffuse>(Vec3(0.3f, 0.5f, 0.15f))
+    ));
+    scene.add(ball_on_ground(
+        ground,
+        0.0f,
+        0.0f,
+        1.0f,
+        std::make_unique<Metal>(Vec3(0.8f, 0.8f, 0.85f))
+    ));
+    scene.add(ball_on_ground(
+        ground,
+        -2.2f,
+        0.6f,
+        0.8f,
+        std::make_unique<Diffuse>(Vec3(0.7f, 0.1f, 0.08f))
+    ));
+    scene.add(ball_on_ground(
+        ground,
+        2.0f,
+        -1.2f,
+        0.9f,
+        std::make_unique<Diffuse>(Vec3(0.1f, 0.2f, 0.6f))
+    ));
+    scene.add(ball_on_ground(
+        ground,
+        1.4f,
+        1.3f,
+        0.5f,
+        std::make_unique<Glass>(Vec3(1.0f, 1.0f, 1.0f))
+    ));
+    scene.add(ball_on_ground(
+        ground,
+        -0.4f,
+        1.8f,
+        0.35f,
+        std::make_unique<Diffuse>(Vec3(0.85f, 0.6f, 0.1f))
+    ));
 
     const RenderSettings settings{.samples = 128};
     return Renderer(std::move(camera), std::move(scene), settings);
