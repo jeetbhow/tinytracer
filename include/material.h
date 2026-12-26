@@ -1,6 +1,5 @@
 #pragma once
 
-#include <optional>
 #include <random>
 
 #include "geometry.h"
@@ -13,7 +12,7 @@ struct ScatterInput {
 
 struct Scattering {
     Vec3 tint;
-    std::optional<Ray> ray;
+    Ray ray;
 };
 
 class Material {
@@ -49,15 +48,6 @@ public:
     float refractive_index;
 
     explicit Glass(Vec3 albedo, float refractive_index = 1.5f) : albedo(albedo), refractive_index(refractive_index) {}
-
-    Scattering scatter(const ScatterInput& input) const override;
-};
-
-class Emissive : public Material {
-public:
-    Vec3 radiance;
-
-    explicit Emissive(Vec3 radiance) : radiance(radiance) {}
 
     Scattering scatter(const ScatterInput& input) const override;
 };
