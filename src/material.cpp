@@ -42,7 +42,3 @@ Scattering Glass::scatter(const ScatterInput& input) const {
     const Vec3 direction = chance(input.rng) < reflectance ? reflected : *refracted;
     return Scattering{albedo, Ray(input.hit.point, direction)};
 }
-
-Scattering Emissive::scatter(const ScatterInput&) const {
-    return Scattering{radiance, std::nullopt};
-}

@@ -70,7 +70,8 @@ Renderer cornell_box() {
     );
     Object light{
         std::make_unique<Circle>(Vec3(0.0f, room_half_height - 0.01f, room_z), 0.25f, Vec3(0.0f, -1.0f, 0.0f)),
-        std::make_unique<Emissive>(Vec3(12.0f, 10.0f, 7.0f))
+        nullptr,
+        Vec3(12.0f, 10.0f, 7.0f)
     };
     Object metal_ball = sphere_object(
         Vec3(-0.45f, -0.6f, -3.4f),
@@ -92,7 +93,7 @@ Renderer cornell_box() {
     scene.add(std::move(metal_ball));
     scene.add(std::move(glass_ball));
 
-    const RenderSettings settings{.samples = 512};
+    const RenderSettings settings{.samples = 64};
     return Renderer(std::move(camera), std::move(scene), settings);
 }
 
