@@ -70,16 +70,16 @@ TEST(Scene, ReturnsClosestHit) {
     const Vec3 gray(0.5f, 0.5f, 0.5f);
     Scene scene;
     const Ray ray(Vec3(), Vec3(0, 0, -1));
-    EXPECT_FALSE(scene.closest_hit(ray).has_value());
+    EXPECT_EQ(std::get<0>(scene.get_closest_hit(ray)), nullptr);
 
     scene.add(Object{std::make_unique<Sphere>(Vec3(0, 0, -6), 1), std::make_unique<Diffuse>(gray)});
     scene.add(Object{std::make_unique<Sphere>(Vec3(3, 0, -3), 1), std::make_unique<Diffuse>(gray)});
     scene.add(Object{std::make_unique<Sphere>(Vec3(0, 0, -3), 1), std::make_unique<Diffuse>(gray)});
     scene.add(Object{std::make_unique<Sphere>(Vec3(0, 0, 3), 1), std::make_unique<Diffuse>(gray)});
 
-    const std::optional<HitRecord> hit = scene.closest_hit(ray);
-    ASSERT_TRUE(hit.has_value());
-    EXPECT_FLOAT_EQ(hit->t, 2);
-    EXPECT_EQ(hit->point, Vec3(0, 0, -2));
-    EXPECT_EQ(hit->outward_normal, Vec3(0, 0, 1));
+    const auto [object, hit] = scene.get_closest_hit(ray);
+    ASSERT_NE(object, nullptr);
+    EXPECT_FLOAT_EQ(hit.t, 2);
+    EXPECT_EQ(hit.point, Vec3(0, 0, -2));
+    EXPECT_EQ(hit.outward_normal, Vec3(0, 0, 1));
 }

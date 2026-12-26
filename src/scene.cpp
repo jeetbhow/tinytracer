@@ -6,18 +6,19 @@ void Scene::add(Object object) {
     objects_.push_back(std::move(object));
 }
 
-std::optional<HitRecord> Scene::closest_hit(const Ray& ray) const {
-    std::optional<HitRecord> closest;
+std::tuple<const Object*, HitRecord> Scene::get_closest_hit(const Ray& ray) const {
+    const Object* closest_object = nullptr;
+    HitRecord closest_hit;
 
     for (const Object& object : objects_) {
-        const auto  hit = object.geometry->hit(ray);
-        if (hit && (!closest || hit->t <= closest->t)) {
-            closest = hit;
-            closest->object = &object;
+        const auto hit = object.geometry->hit(ray);
+        if (hit && (!closest_object || hit->t <= closest_hit.t)) {
+            closest_hit = *hit;
+            closest_object = &object;
         }
     }
 
-    return closest;
+    return {closest_object, closest_hit};
 }
 
 Vec3 Scene::sky_color(const Ray& ray) const {

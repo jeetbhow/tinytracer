@@ -9,13 +9,13 @@ Vec3 Renderer::trace(Ray ray, std::mt19937& rng) {
     Vec3 attenuation(1.0f, 1.0f, 1.0f);
     
     for (int bounce = 0; bounce <= settings_.max_bounces; ++bounce) {
-        auto hit = scene_.closest_hit(ray);
-        
-        if (!hit) {
+        const auto [object, hit] = scene_.get_closest_hit(ray);
+
+        if (!object) {
             return attenuation * scene_.sky_color(ray);
         }
 
-        const Scattering scattering = hit->object->material->scatter(ScatterInput{ray, *hit, rng});
+        const Scattering scattering = object->material->scatter(ScatterInput{ray, hit, rng});
         attenuation *= scattering.tint;
         
         if (!scattering.ray) {
